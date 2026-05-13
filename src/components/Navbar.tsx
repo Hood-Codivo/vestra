@@ -27,10 +27,6 @@ export function Navbar() {
             ),
           )}
         </div>
-
-        <ButtonFocus className="min-h-10 rounded-full bg-black px-7 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-gray-800 md:text-base">
-          Connect Wallet
-        </ButtonFocus>
       </div>
     </nav>
   );

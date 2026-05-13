@@ -52,10 +52,10 @@ export function Hero() {
                   See flow
                 </a>
               </div>
-              <MarqueeStrip
+              {/* <MarqueeStrip
                 items={partners}
                 className="mt-12 w-full max-w-lg md:mt-16"
-              />
+              /> */}
             </div>
 
             <div className="hidden w-full lg:block">

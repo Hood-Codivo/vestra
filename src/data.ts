@@ -27,11 +27,11 @@ export const partners = [
 
 export const backers = [
   { name: "Hedera Hashgraph", font: '"Times New Roman", serif' },
-  { name: "Afrinvest", font: '"Arial Black", Arial, sans-serif' },
-  { name: "United Capital", font: "Verdana, sans-serif" },
-  { name: "Zest", font: '"Times New Roman", serif' },
-  { name: "QoreID", font: '"Arial Black", Arial, sans-serif' },
-  { name: "Monnify", font: "Verdana, sans-serif" },
+  { name: "sycamore", font: '"Arial Black", Arial, sans-serif' },
+  // { name: "United Capital", font: "Verdana, sans-serif" },
+  // { name: "Zest", font: '"Times New Roman", serif' },
+  // { name: "QoreID", font: '"Arial Black", Arial, sans-serif' },
+  // { name: "Monnify", font: "Verdana, sans-serif" },
 ];
 
 export type MarqueeItem = (typeof partners)[number];

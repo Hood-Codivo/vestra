@@ -22,8 +22,8 @@ export function Info() {
           </p>
         </div>
 
-        <div className="mt-16 grid gap-5 md:grid-cols-4">
-          <article className="relative min-h-[25rem] overflow-hidden rounded-2xl bg-black p-8 text-white md:col-span-2">
+        <div className="info-card-grid mt-16">
+          <article className="info-card relative min-h-[25rem] overflow-hidden rounded-2xl bg-black p-8 text-white">
             <img
               alt=""
               className="absolute inset-0 h-full w-full object-cover opacity-70"
@@ -48,33 +48,49 @@ export function Info() {
             </div>
           </article>
 
-          <article className="flex min-h-[25rem] flex-col justify-between rounded-2xl bg-[#2B2644] p-8 text-white">
+          <article className="info-card relative flex min-h-[25rem] flex-col justify-between overflow-hidden rounded-2xl bg-black p-8 text-white">
+            <img
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-70"
+              height="900"
+              src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=900&q=85"
+              width="900"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
             <Landmark
               aria-hidden="true"
-              className="h-9 w-9 text-white/80"
+              className="relative z-10 h-9 w-9 text-white/85"
               strokeWidth={1.7}
             />
-            <div>
+            <div className="relative z-10">
               <h3 className="mb-3 text-3xl font-semibold tracking-tight">
                 Institutional Grade
               </h3>
-              <p className="text-base leading-7 text-white/70">
+              <p className="text-base leading-7 text-white/78">
                 Direct access to T-Bills via SEC-licensed asset managers.
               </p>
             </div>
           </article>
 
-          <article className="flex min-h-[25rem] flex-col justify-between rounded-2xl bg-[#2B2644] p-8 text-white">
+          <article className="info-card relative flex min-h-[25rem] flex-col justify-between overflow-hidden rounded-2xl bg-black p-8 text-white">
+            <img
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover opacity-70"
+              height="900"
+              src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=85"
+              width="900"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
             <BadgeCheck
               aria-hidden="true"
-              className="h-9 w-9 text-white/80"
+              className="relative z-10 h-9 w-9 text-white/85"
               strokeWidth={1.7}
             />
-            <div>
+            <div className="relative z-10">
               <h3 className="mb-3 text-3xl font-semibold tracking-tight">
                 Automated Compliance
               </h3>
-              <p className="text-base leading-7 text-white/70">
+              <p className="text-base leading-7 text-white/78">
                 Integrated KYC via NIN/BVN and automated 10% Withholding Tax
                 deduction.
               </p>

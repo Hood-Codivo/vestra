@@ -1,5 +1,6 @@
 import { BackedBy } from "./components/BackedBy";
 import { FlowSection } from "./components/FlowSection";
+import { Footer } from "./components/Footer";
 import { Hero } from "./components/Hero";
 import { Info } from "./components/Info";
 import { Infrastructure } from "./components/Infrastructure";
@@ -20,6 +21,7 @@ export default function App() {
       <SecurityRules />
       <BackedBy />
       <UseCases />
+      <Footer />
 
       <style>{`
         @keyframes marquee {
