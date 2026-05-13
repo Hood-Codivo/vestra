@@ -21,7 +21,7 @@ export function Hero() {
           <div className="mx-auto grid w-full max-w-[76rem] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_28rem] lg:gap-14 xl:max-w-[80rem]">
             <div className="flex max-w-[42rem] flex-col justify-center">
               <p className="mb-5 w-fit rounded-full border border-black/10 bg-white/45 px-4 py-2 text-sm font-semibold text-black/70 backdrop-blur-md">
-                Non-custodial sovereign yield on Hedera
+                Non-custodial sovereign yield on-chain
               </p>
               <h1
                 className="mb-5 text-5xl font-medium leading-[0.96] text-black md:text-6xl lg:text-7xl"
