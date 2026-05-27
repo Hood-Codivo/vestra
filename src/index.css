@@ -85,3 +85,21 @@ body {
     transition: none;
   }
 }
+
+@layer utilities {
+  .glass-card {
+    @apply border border-white/10 bg-white/5 shadow-2xl backdrop-blur-xl;
+  }
+
+  .glass-card-light {
+    @apply border border-gray-200 bg-white/80 shadow-xl backdrop-blur-xl;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent;
+  }
+
+  .text-gradient-dark {
+    @apply bg-gradient-to-r from-gray-900 to-gray-500 bg-clip-text text-transparent;
+  }
+}
