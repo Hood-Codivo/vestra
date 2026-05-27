@@ -21,6 +21,8 @@ import { Transactions } from "./pages/Transactions";
 import { VaultDetails } from "./pages/VaultDetails";
 import { Withdraw } from "./pages/Withdraw";
 
+// LandingPage component that includes all the sections of the landing page
+
 function LandingPage() {
   return (
     <div className="flex flex-col bg-[#F5F5F5] antialiased">
