@@ -156,14 +156,14 @@ export function Settings() {
             <div className="glass-card rounded-2xl p-6 bg-card-gradient flex flex-col items-center text-center">
               <div className="w-20 h-20 rounded-full bg-gradient-to-br from-vestra-accent to-blue-400 p-1 mb-4">
                 <div className="w-full h-full rounded-full bg-vestra-surface flex items-center justify-center border-2 border-transparent">
-                  <span className="text-2xl font-bold text-white">AO</span>
+                  <span className="text-2xl font-bold text-white">EB</span>
                 </div>
               </div>
               <h3 className="text-lg font-bold text-white mb-1">
-                Adewale Okonkwo
+                Emmanuel Bolarinwa
               </h3>
               <p className="text-sm text-vestra-textMuted mb-4">
-                adewale@vestra.ng
+                emmybola20@gmail.com
               </p>
             </div>
 
@@ -251,7 +251,7 @@ export function Settings() {
                       >
                         <InputField
                           label="Full Name"
-                          value="Adewale Okonkwo"
+                          value="Emmanuel Bolarinwa"
                           disabled
                         />
                       </motion.div>
@@ -270,7 +270,7 @@ export function Settings() {
                       >
                         <InputField
                           label="Email Address"
-                          value="adewale@vestra.ng"
+                          value="emmybola20@gmail.com"
                           disabled
                         />
                       </motion.div>
