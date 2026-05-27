@@ -2,6 +2,7 @@ import { DashboardLayout } from '../components/DashboardLayout'
 import { StatCard } from '../components/StatCard'
 import { VaultCard } from '../components/VaultCard'
 import { motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 const mockVaults = [
   {
     id: 'v1',
@@ -74,12 +75,12 @@ export function Dashboard() {
             <h2 className="text-xl md:text-2xl font-semibold text-white">
               Active Investments
             </h2>
-            <button
-              onClick={() => (window.location.href = '/portfolio')}
+            <Link
+              to="/portfolio"
               className="text-sm font-medium text-vestra-accent hover:text-vestra-accentHover transition-colors"
             >
               View All
-            </button>
+            </Link>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {mockVaults.map((vault, i) => (

@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { heroVideo, partners, vaultTenors } from "../data";
 import { ButtonFocus } from "./ButtonFocus";
 import { LogoIcon } from "./LogoIcon";
@@ -36,9 +37,9 @@ export function Hero() {
               </p>
               <div className="flex flex-wrap items-center gap-3">
                 <ButtonFocus
-                  as="a"
+                  as={Link}
                   className="inline-flex min-h-12 items-center gap-4 rounded-full bg-black py-2.5 pl-6 pr-2.5 font-semibold text-white transition-colors duration-200 hover:bg-gray-800"
-                  href="/login"
+                  to="/login"
                 >
                   Start Investing
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-black">
