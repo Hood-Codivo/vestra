@@ -193,14 +193,11 @@ export function Onboarding() {
     },
   }
   return (
-    <div className="min-h-screen bg-vestra-bg text-vestra-text flex flex-col items-center justify-center relative overflow-hidden p-6">
-      {/* Background Glow */}
-      <div className="absolute inset-0 bg-glow-purple opacity-40 pointer-events-none" />
-
+    <div className="dashboard-shell min-h-screen bg-slate-50 text-vestra-textDark flex flex-col items-center justify-center relative overflow-hidden p-6">
       <div className="w-full max-w-md relative z-10 flex flex-col items-center">
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
-          <Logo size={32} />
+          <Logo size={32} inverted={false} />
           <span className="text-xl font-bold tracking-widest">VESTRA</span>
         </div>
 

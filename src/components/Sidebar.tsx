@@ -41,7 +41,7 @@ export function Sidebar() {
   return (
     <div className="w-16 md:w-64 h-screen border-r border-slate-200 bg-white/90 backdrop-blur-xl flex flex-col fixed left-0 top-0 z-40 text-vestra-textDark shadow-sm">
       <div className="px-3 py-5 md:p-8 flex items-center justify-center md:justify-start gap-3">
-        <Logo size={30} />
+        <Logo size={30} inverted={false} />
         <span className="hidden md:inline text-xl font-bold tracking-widest">
           VESTRA
         </span>
