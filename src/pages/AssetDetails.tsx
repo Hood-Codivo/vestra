@@ -1,145 +1,145 @@
-import { useState } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
-import { DashboardLayout } from '../components/DashboardLayout'
-import { motion } from 'framer-motion'
-import { ArrowLeft, ShieldCheck, Info, ChevronRight } from 'lucide-react'
+import { useState } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { DashboardLayout } from "../components/DashboardLayout";
+import { motion } from "framer-motion";
+import { ArrowLeft, ShieldCheck, Info, ChevronRight } from "lucide-react";
 const assetData: Record<
   string,
   {
-    id: string
-    name: string
-    description: string
-    yieldRange: string
-    minInvestment: string
-    riskLevel: string
-    taxStatus: string
-    about: string
+    id: string;
+    name: string;
+    description: string;
+    yieldRange: string;
+    minInvestment: string;
+    riskLevel: string;
+    taxStatus: string;
+    about: string;
     tenures: {
-      id: string
-      label: string
-      yield: string
-    }[]
+      id: string;
+      label: string;
+      yield: string;
+    }[];
   }
 > = {
   ntb: {
-    id: 'ntb',
-    name: 'Nigerian Treasury Bills',
+    id: "ntb",
+    name: "Nigerian Treasury Bills",
     description:
-      'Short-term discount instruments issued by the Central Bank of Nigeria on behalf of the Federal Government. Capital protected with guaranteed returns.',
-    yieldRange: '10.5% - 16.0%',
-    minInvestment: 'NGN 50,000',
-    riskLevel: 'Very Low',
-    taxStatus: 'Tax Exempt',
+      "Short-term discount instruments issued by the Central Bank of Nigeria on behalf of the Federal Government. Capital protected with guaranteed returns.",
+    yieldRange: "10.5% - 16.0%",
+    minInvestment: "NGN 50,000",
+    riskLevel: "Very Low",
+    taxStatus: "Tax Exempt",
     about:
-      'Nigerian Treasury Bills (NTBs) are short-term debt instruments issued by the Central Bank of Nigeria on behalf of the Federal Government. They are issued at a discount to par value and mature at par. The difference between the purchase price and the maturity value represents the yield earned by the investor. NTBs are considered one of the safest investments in Nigeria as they are backed by the full faith and credit of the Federal Government.',
+      "Nigerian Treasury Bills (NTBs) are short-term debt instruments issued by the Central Bank of Nigeria on behalf of the Federal Government. They are issued at a discount to par value and mature at par. The difference between the purchase price and the maturity value represents the yield earned by the investor. NTBs are considered one of the safest investments in Nigeria as they are backed by the full faith and credit of the Federal Government.",
     tenures: [
       {
-        id: '91d',
-        label: '91 Days',
-        yield: '10.5%',
+        id: "91d",
+        label: "91 Days",
+        yield: "10.5%",
       },
       {
-        id: '182d',
-        label: '182 Days',
-        yield: '13.2%',
+        id: "182d",
+        label: "182 Days",
+        yield: "13.2%",
       },
       {
-        id: '364d',
-        label: '364 Days',
-        yield: '15.8%',
+        id: "364d",
+        label: "364 Days",
+        yield: "15.8%",
       },
     ],
   },
-  'fgn-bond': {
-    id: 'fgn-bond',
-    name: 'FGN Bond',
+  "fgn-bond": {
+    id: "fgn-bond",
+    name: "FGN Bond",
     description:
-      'Long-term Federal Government bond with semi-annual coupon payments. Backed by the full faith and credit of the Federal Government of Nigeria.',
-    yieldRange: '15.5% - 18.5%',
-    minInvestment: 'NGN 100,000',
-    riskLevel: 'Low',
-    taxStatus: 'Tax Exempt',
+      "Long-term Federal Government bond with semi-annual coupon payments. Backed by the full faith and credit of the Federal Government of Nigeria.",
+    yieldRange: "15.5% - 18.5%",
+    minInvestment: "NGN 100,000",
+    riskLevel: "Low",
+    taxStatus: "Tax Exempt",
     about:
-      'FGN Bonds are long-term debt securities issued by the Debt Management Office (DMO) on behalf of the Federal Government of Nigeria. They pay semi-annual coupon (interest) payments and return the principal at maturity. These bonds are listed on the Nigerian Stock Exchange and can be traded in the secondary market, providing liquidity to investors.',
+      "FGN Bonds are long-term debt securities issued by the Debt Management Office (DMO) on behalf of the Federal Government of Nigeria. They pay semi-annual coupon (interest) payments and return the principal at maturity. These bonds are listed on the Nigerian Stock Exchange and can be traded in the secondary market, providing liquidity to investors.",
     tenures: [
       {
-        id: '5y',
-        label: '5 Years',
-        yield: '15.5%',
+        id: "5y",
+        label: "5 Years",
+        yield: "15.5%",
       },
       {
-        id: '7y',
-        label: '7 Years',
-        yield: '16.8%',
+        id: "7y",
+        label: "7 Years",
+        yield: "16.8%",
       },
       {
-        id: '10y',
-        label: '10 Years',
-        yield: '18.5%',
+        id: "10y",
+        label: "10 Years",
+        yield: "18.5%",
       },
     ],
   },
-  'fgn-savings-bond': {
-    id: 'fgn-savings-bond',
-    name: 'FGN Savings Bond',
+  "fgn-savings-bond": {
+    id: "fgn-savings-bond",
+    name: "FGN Savings Bond",
     description:
-      'Retail savings instrument designed for everyday investors with quarterly interest payments and sovereign backing.',
-    yieldRange: '11.0% - 13.5%',
-    minInvestment: 'NGN 5,000',
-    riskLevel: 'Very Low',
-    taxStatus: 'Tax Exempt',
+      "Retail savings instrument designed for everyday investors with quarterly interest payments and sovereign backing.",
+    yieldRange: "11.0% - 13.5%",
+    minInvestment: "NGN 5,000",
+    riskLevel: "Very Low",
+    taxStatus: "Tax Exempt",
     about:
-      'The FGN Savings Bond is a retail bond designed to give ordinary Nigerians the opportunity to invest in Federal Government securities. It offers quarterly interest payments and has a low minimum investment threshold, making it accessible to a wide range of investors. The bond is backed by the full faith and credit of the Federal Government of Nigeria.',
+      "The FGN Savings Bond is a retail bond designed to give ordinary Nigerians the opportunity to invest in Federal Government securities. It offers quarterly interest payments and has a low minimum investment threshold, making it accessible to a wide range of investors. The bond is backed by the full faith and credit of the Federal Government of Nigeria.",
     tenures: [
       {
-        id: '2y',
-        label: '2 Years',
-        yield: '11.0%',
+        id: "2y",
+        label: "2 Years",
+        yield: "11.0%",
       },
       {
-        id: '3y',
-        label: '3 Years',
-        yield: '13.5%',
+        id: "3y",
+        label: "3 Years",
+        yield: "13.5%",
       },
     ],
   },
   eurobond: {
-    id: 'eurobond',
-    name: 'FGN Eurobond',
+    id: "eurobond",
+    name: "FGN Eurobond",
     description:
-      'Dollar-denominated sovereign bond issued in international capital markets by the Federal Government of Nigeria.',
-    yieldRange: '8.5% - 10.0%',
-    minInvestment: 'USD 1,000',
-    riskLevel: 'Low',
-    taxStatus: 'Subject to Withholding Tax',
+      "Dollar-denominated sovereign bond issued in international capital markets by the Federal Government of Nigeria.",
+    yieldRange: "8.5% - 10.0%",
+    minInvestment: "USD 1,000",
+    riskLevel: "Low",
+    taxStatus: "Subject to Withholding Tax",
     about:
-      'FGN Eurobonds are US dollar-denominated bonds issued by the Federal Government of Nigeria in international capital markets. They provide Nigerian investors with exposure to dollar-denominated returns, serving as a hedge against naira depreciation. These bonds are listed on international exchanges and are actively traded in the global bond market.',
+      "FGN Eurobonds are US dollar-denominated bonds issued by the Federal Government of Nigeria in international capital markets. They provide Nigerian investors with exposure to dollar-denominated returns, serving as a hedge against naira depreciation. These bonds are listed on international exchanges and are actively traded in the global bond market.",
     tenures: [
       {
-        id: '5y',
-        label: '5 Years',
-        yield: '8.5%',
+        id: "5y",
+        label: "5 Years",
+        yield: "8.5%",
       },
       {
-        id: '7y',
-        label: '7 Years',
-        yield: '9.2%',
+        id: "7y",
+        label: "7 Years",
+        yield: "9.2%",
       },
       {
-        id: '10y',
-        label: '10 Years',
-        yield: '10.0%',
+        id: "10y",
+        label: "10 Years",
+        yield: "10.0%",
       },
     ],
   },
-}
+};
 export function AssetDetails() {
-  const { id } = useParams()
-  const navigate = useNavigate()
-  const asset = assetData[id || '']
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const asset = assetData[id || ""];
   const [selectedTenure, setSelectedTenure] = useState(
-    asset?.tenures[asset.tenures.length - 1]?.id || '',
-  )
+    asset?.tenures[asset.tenures.length - 1]?.id || "",
+  );
   if (!asset) {
     return (
       <DashboardLayout>
@@ -167,7 +167,7 @@ export function AssetDetails() {
           </div>
         </div>
       </DashboardLayout>
-    )
+    );
   }
   return (
     <DashboardLayout>
@@ -198,19 +198,19 @@ export function AssetDetails() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           {[
             {
-              label: 'Est. Yield',
+              label: "Est. Yield",
               value: asset.yieldRange,
             },
             {
-              label: 'Min. Investment',
+              label: "Min. Investment",
               value: asset.minInvestment,
             },
             {
-              label: 'Risk Level',
+              label: "Risk Level",
               value: asset.riskLevel,
             },
             {
-              label: 'Tax Status',
+              label: "Tax Status",
               value: asset.taxStatus,
             },
           ].map((metric, i) => (
@@ -247,11 +247,11 @@ export function AssetDetails() {
               <button
                 key={tenure.id}
                 onClick={() => setSelectedTenure(tenure.id)}
-                className={`p-5 md:p-6 rounded-2xl border text-left transition-all duration-300 ${selectedTenure === tenure.id ? 'bg-vestra-accent/10 border-vestra-accent shadow-glow' : 'bg-white/5 border-white/10 hover:bg-white/10'}`}
+                className={`p-5 md:p-6 rounded-2xl border text-left transition-all duration-300 ${selectedTenure === tenure.id ? "bg-vestra-accent/10 border-vestra-accent shadow-glow" : "bg-white/5 border-white/10 hover:bg-white/10"}`}
               >
                 <div className="flex justify-between items-center mb-2">
                   <span
-                    className={`text-lg font-semibold ${selectedTenure === tenure.id ? 'text-white' : 'text-vestra-textMuted'}`}
+                    className={`text-lg font-semibold ${selectedTenure === tenure.id ? "text-white" : "text-vestra-textMuted"}`}
                   >
                     {tenure.label}
                   </span>
@@ -260,7 +260,7 @@ export function AssetDetails() {
                   )}
                 </div>
                 <p
-                  className={`text-sm ${selectedTenure === tenure.id ? 'text-vestra-accent' : 'text-vestra-textMuted'}`}
+                  className={`text-sm ${selectedTenure === tenure.id ? "text-vestra-accent" : "text-vestra-textMuted"}`}
                 >
                   Yield: {tenure.yield}
                 </p>
@@ -271,15 +271,15 @@ export function AssetDetails() {
 
         {/* About */}
         <section className="glass-card bg-white/5 p-5 md:p-8 rounded-3xl border-white/5 space-y-4">
-          <div className="flex items-center gap-2 text-lg font-semibold text-white mb-2">
-            <Info className="w-5 h-5 text-vestra-textMuted" />
+          <div className="flex items-center gap-2 text-lg font-semibold text-black mb-2">
+            <Info className="w-5 h-5 text-black" />
             About this Asset
           </div>
           <p className="text-vestra-textMuted leading-relaxed">{asset.about}</p>
         </section>
 
         {/* CTA */}
-        <div className="fixed bottom-0 left-16 md:left-64 right-0 p-4 md:p-6 bg-vestra-bg/80 backdrop-blur-xl border-t border-white/10 flex justify-center z-20">
+        <div className="fixed bottom-0 left-16 md:left-64 right-0 p-4 md:p-6 bg-vestra-accent/10 backdrop-blur-xl border-t border-white/10 flex justify-center z-20">
           <button
             onClick={() => navigate(`/invest/${id}`)}
             className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white text-vestra-bg px-8 md:px-12 py-3 md:py-4 rounded-full text-base md:text-lg font-semibold hover:bg-gray-200 transition-colors shadow-xl"
@@ -290,5 +290,5 @@ export function AssetDetails() {
         </div>
       </div>
     </DashboardLayout>
-  )
+  );
 }

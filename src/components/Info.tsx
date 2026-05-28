@@ -3,7 +3,7 @@ import { ButtonFocus } from "./ButtonFocus";
 
 export function Info() {
   return (
-    <section className="bg-[#F5F5F5] px-6 py-24" id="protocol">
+    <section className="bg-white px-6 py-24" id="protocol">
       <div className="mx-auto max-w-[88rem]">
         <div className="grid gap-10 md:grid-cols-2 md:items-end">
           <div>
@@ -23,15 +23,15 @@ export function Info() {
         </div>
 
         <div className="info-card-grid mt-16">
-          <article className="info-card relative min-h-[25rem] overflow-hidden rounded-2xl bg-black p-8 text-white">
+          <article className="info-card relative min-h-[25rem] overflow-hidden rounded-2xl border border-black/10 bg-white p-8 text-black shadow-sm">
             <img
               alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-70"
+              className="absolute inset-0 h-full w-full object-cover opacity-20"
               height="900"
               src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1400&q=85"
               width="1400"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/85 to-white/20" />
             <div className="relative z-10 flex h-full flex-col justify-end">
               <ShieldCheck
                 aria-hidden="true"
@@ -41,56 +41,56 @@ export function Info() {
               <h3 className="mb-3 text-3xl font-semibold tracking-tight">
                 Programmatic Trust
               </h3>
-              <p className="max-w-lg text-base leading-7 text-white/78">
+              <p className="max-w-lg text-base leading-7 text-black/68">
                 Assets are time-locked on the Hedera Hashgraph using HTS
                 FreezeKeys until maturity.
               </p>
             </div>
           </article>
 
-          <article className="info-card relative flex min-h-[25rem] flex-col justify-between overflow-hidden rounded-2xl bg-black p-8 text-white">
+          <article className="info-card relative flex min-h-[25rem] flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-white p-8 text-black shadow-sm">
             <img
               alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-70"
+              className="absolute inset-0 h-full w-full object-cover opacity-20"
               height="900"
               src="https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=900&q=85"
               width="900"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/85 to-white/20" />
             <Landmark
               aria-hidden="true"
-              className="relative z-10 h-9 w-9 text-white/85"
+              className="relative z-10 h-9 w-9 text-black/75"
               strokeWidth={1.7}
             />
             <div className="relative z-10">
               <h3 className="mb-3 text-3xl font-semibold tracking-tight">
                 Institutional Grade
               </h3>
-              <p className="text-base leading-7 text-white/78">
+              <p className="text-base leading-7 text-black/68">
                 Direct access to T-Bills via SEC-licensed asset managers.
               </p>
             </div>
           </article>
 
-          <article className="info-card relative flex min-h-[25rem] flex-col justify-between overflow-hidden rounded-2xl bg-black p-8 text-white">
+          <article className="info-card relative flex min-h-[25rem] flex-col justify-between overflow-hidden rounded-2xl border border-black/10 bg-white p-8 text-black shadow-sm">
             <img
               alt=""
-              className="absolute inset-0 h-full w-full object-cover opacity-70"
+              className="absolute inset-0 h-full w-full object-cover opacity-20"
               height="900"
               src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=900&q=85"
               width="900"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-white via-white/85 to-white/20" />
             <BadgeCheck
               aria-hidden="true"
-              className="relative z-10 h-9 w-9 text-white/85"
+              className="relative z-10 h-9 w-9 text-black/75"
               strokeWidth={1.7}
             />
             <div className="relative z-10">
               <h3 className="mb-3 text-3xl font-semibold tracking-tight">
                 Automated Compliance
               </h3>
-              <p className="text-base leading-7 text-white/78">
+              <p className="text-base leading-7 text-black/68">
                 Integrated KYC via NIN/BVN and automated 10% Withholding Tax
                 deduction.
               </p>

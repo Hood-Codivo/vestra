@@ -104,7 +104,7 @@ export function InvestFlow() {
                   type="text"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
-                  className="w-full bg-white/5 border border-white/10 rounded-2xl py-5 md:py-6 pl-20 pr-4 md:pr-6 text-2xl md:text-3xl font-bold text-white focus:outline-none focus:border-vestra-accent focus:ring-1 focus:ring-vestra-accent transition-all"
+                  className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-5 pl-20 pr-4 text-2xl font-bold text-vestra-textDark shadow-sm transition-all focus:border-vestra-accent/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-vestra-accent/20 md:py-6 md:pr-6 md:text-3xl"
                 />
               </div>
               {asset.isEurobond && (
@@ -173,7 +173,7 @@ export function InvestFlow() {
             <button
               onClick={handleNext}
               disabled={!isAmountValid}
-              className="w-full bg-white text-vestra-bg py-4 rounded-full font-semibold text-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full rounded-full bg-vestra-accent py-4 text-lg font-semibold text-white transition-colors hover:bg-vestra-accentHover disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-vestra-textDarkMuted"
             >
               Continue to Review
             </button>
@@ -362,7 +362,7 @@ export function InvestFlow() {
               onClick={() =>
                 navigate(asset.isEurobond ? '/eurobond-holding' : '/dashboard')
               }
-              className="mt-8 bg-white text-vestra-bg px-8 py-3 rounded-full font-semibold hover:bg-gray-200 transition-colors"
+              className="mt-8 rounded-full bg-vestra-accent px-8 py-3 font-semibold text-white transition-colors hover:bg-vestra-accentHover"
             >
               View Portfolio
             </button>
@@ -371,8 +371,7 @@ export function InvestFlow() {
     }
   }
   return (
-    <div className="min-h-screen bg-vestra-bg flex flex-col relative overflow-hidden">
-      <div className="absolute inset-0 bg-glow-purple opacity-30 pointer-events-none" />
+    <div className="dashboard-shell min-h-screen bg-slate-50 flex flex-col relative overflow-hidden text-vestra-textDark">
 
       <header className="p-5 md:p-8 relative z-10">
         <button
@@ -395,11 +394,11 @@ export function InvestFlow() {
             {steps.map((step, i) => (
               <div key={step} className="flex items-center gap-3">
                 <div
-                  className={`w-2.5 h-2.5 rounded-full transition-colors duration-300 ${i === currentStep ? 'bg-vestra-accent shadow-glow' : i < currentStep ? 'bg-white' : 'bg-white/20'}`}
+                  className={`w-2.5 h-2.5 rounded-full transition-colors duration-300 ${i === currentStep ? 'bg-vestra-accent shadow-glow' : i < currentStep ? 'bg-green-400' : 'bg-slate-200'}`}
                 />
                 {i < steps.length - 1 && (
                   <div
-                    className={`w-8 h-px transition-colors duration-300 ${i < currentStep ? 'bg-white/50' : 'bg-white/10'}`}
+                    className={`w-8 h-px transition-colors duration-300 ${i < currentStep ? 'bg-green-400/70' : 'bg-slate-200'}`}
                   />
                 )}
               </div>

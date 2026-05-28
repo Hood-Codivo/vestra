@@ -3,7 +3,7 @@ import { practiceVideo } from "../data";
 
 export function UseCases() {
   return (
-    <section className="bg-[#F5F5F5] px-6 py-24" id="yields">
+    <section className="bg-white px-6 py-24" id="yields">
       <div className="mx-auto grid max-w-[88rem] gap-12 md:grid-cols-[0.72fr_1.28fr] md:items-center">
         <div>
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.24em] text-black/45">
@@ -19,7 +19,7 @@ export function UseCases() {
           </p>
         </div>
 
-        <div className="relative min-h-[38rem] overflow-hidden rounded-3xl bg-black">
+        <div className="relative min-h-[38rem] overflow-hidden rounded-3xl border border-black/10 bg-white shadow-sm">
           <video
             autoPlay
             className="absolute inset-0 h-full w-full object-cover"
@@ -28,17 +28,17 @@ export function UseCases() {
             playsInline
             src={practiceVideo}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-          <div className="relative z-10 flex h-full min-h-[38rem] flex-col justify-end p-8 text-white md:p-12">
+          <div className="absolute inset-0 bg-gradient-to-t from-white via-white/80 to-white/20" />
+          <div className="relative z-10 flex h-full min-h-[38rem] flex-col justify-end p-8 text-black md:p-12">
             <TimerReset
               aria-hidden="true"
-              className="mb-6 h-11 w-11 text-white/85"
+              className="mb-6 h-11 w-11 text-black/75"
               strokeWidth={1.6}
             />
             <h3 className="mb-4 text-4xl font-semibold tracking-tight">
               Corporate Treasury
             </h3>
-            <p className="max-w-xl text-lg leading-8 text-white/76">
+            <p className="max-w-xl text-lg leading-8 text-black/68">
               Automate idle capital into sovereign yields with tamper-proof
               audit logs (HCS) and seamless NGN payouts.
             </p>

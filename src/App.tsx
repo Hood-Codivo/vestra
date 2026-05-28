@@ -25,7 +25,7 @@ import { Withdraw } from "./pages/Withdraw";
 
 function LandingPage() {
   return (
-    <div className="flex flex-col bg-[#F5F5F5] antialiased">
+    <div className="flex flex-col bg-white antialiased">
       <div className="container relative mx-auto flex h-screen w-full flex-col overflow-hidden">
         <Navbar />
         <Hero />

@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   User,
   Building2,
-  Wallet,
   Shield,
   Bell,
   Plus,
@@ -21,7 +20,7 @@ import {
   AlertTriangle,
   Tag,
 } from 'lucide-react'
-type TabId = 'personal' | 'banks' | 'wallet' | 'security' | 'notifications'
+type TabId = 'personal' | 'banks' | 'security' | 'notifications'
 const tabs = [
   {
     id: 'personal',
@@ -32,11 +31,6 @@ const tabs = [
     id: 'banks',
     label: 'Bank Accounts',
     icon: Building2,
-  },
-  {
-    id: 'wallet',
-    label: 'Wallet',
-    icon: Wallet,
   },
   {
     id: 'security',
@@ -93,7 +87,7 @@ function InputField({
         value={value}
         disabled={disabled}
         onChange={onChange}
-        className={`w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-vestra-accent/50 ${disabled ? 'opacity-60 cursor-not-allowed' : 'hover:bg-white/10'}`}
+        className={`w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-vestra-textDark shadow-sm transition-all duration-300 focus:border-vestra-accent/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-vestra-accent/20 ${disabled ? 'cursor-not-allowed bg-slate-100 text-vestra-textDarkMuted' : 'hover:border-slate-300 hover:bg-white'}`}
       />
     </div>
   )
@@ -176,10 +170,10 @@ export function Settings() {
                     <button
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 relative ${isActive ? 'bg-white/10 text-white' : 'text-vestra-textMuted hover:bg-white/5 hover:text-white'}`}
+                      className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 relative ${isActive ? 'bg-vestra-accent/10 text-vestra-accent ring-1 ring-vestra-accent/20' : 'text-vestra-textMuted hover:bg-white/5 hover:text-vestra-textDark'}`}
                     >
                       <tab.icon
-                        className={`w-5 h-5 ${isActive ? 'text-vestra-accent' : ''}`}
+                        className="w-5 h-5"
                       />
                       <span className="font-medium text-sm">{tab.label}</span>
                       {isActive && (
@@ -412,52 +406,6 @@ export function Settings() {
                         </div>
                       </motion.div>
                     </div>
-                  </div>
-                )}
-
-                {/* Wallet & Web3 Tab */}
-                {activeTab === 'wallet' && (
-                  <div className="space-y-8">
-                    <div>
-                      <h2 className="text-xl font-bold text-white mb-1">
-                        Wallet
-                      </h2>
-                      <p className="text-sm text-vestra-textMuted">
-                        Manage your connected decentralized wallets.
-                      </p>
-                    </div>
-
-                    <motion.div
-                      initial={{
-                        opacity: 0,
-                        y: 10,
-                      }}
-                      animate={{
-                        opacity: 1,
-                        y: 0,
-                      }}
-                      transition={{
-                        delay: 0.05,
-                      }}
-                    className="bg-white/5 border border-white/10 rounded-xl p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400">
-                          <Wallet className="w-6 h-6" />
-                        </div>
-                        <div>
-                          <p className="font-medium text-white mb-0.5">
-                            MetaMask Connected
-                          </p>
-                          <p className="text-sm text-vestra-textMuted font-mono">
-                            0x1a2b...9f8e
-                          </p>
-                        </div>
-                      </div>
-                      <button className="px-4 py-2 rounded-full text-sm font-medium text-red-400 hover:bg-red-400/10 transition-colors border border-transparent hover:border-red-400/20 flex items-center gap-2 justify-center">
-                        <LogOut className="w-4 h-4" /> Disconnect
-                      </button>
-                    </motion.div>
                   </div>
                 )}
 

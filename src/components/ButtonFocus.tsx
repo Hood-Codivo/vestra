@@ -15,7 +15,7 @@ export function ButtonFocus({
 
   return (
     <Component
-      className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-[#F5F5F5] ${className}`}
+      className={`focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-white ${className}`}
       {...props}
     >
       {children}

@@ -450,9 +450,9 @@ export function Withdraw() {
     }
   }
   return (
-    <div className="min-h-screen bg-vestra-bg text-white font-sans">
+    <div className="dashboard-shell min-h-screen bg-slate-50 text-vestra-textDark font-sans">
       {/* Header */}
-      <header className="sticky top-0 z-10 bg-vestra-bg/80 backdrop-blur-xl border-b border-white/5">
+      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-5 flex items-center justify-between gap-4">
           <button
             onClick={() => {

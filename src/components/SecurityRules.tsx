@@ -3,7 +3,7 @@ import { rules } from "../data";
 
 export function SecurityRules() {
   return (
-    <section className="bg-[#F5F5F5] px-6 py-20" id="governance">
+    <section className="bg-white px-6 py-20" id="governance">
       <div className="mx-auto grid max-w-[88rem] gap-10 md:grid-cols-[0.9fr_1.1fr] md:items-start">
         <div>
           <p className="mb-4 text-sm font-semibold uppercase tracking-[0.24em] text-black/45">
@@ -16,7 +16,7 @@ export function SecurityRules() {
         <div className="space-y-4">
           {rules.map((rule) => (
             <div
-              className="flex gap-4 rounded-2xl border border-black/10 bg-white/55 p-6"
+              className="flex gap-4 rounded-2xl border border-black/10 bg-white p-6 shadow-sm"
               key={rule}
             >
               <CheckCircle2

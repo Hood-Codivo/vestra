@@ -28,7 +28,7 @@ function InputField({
         value={value}
         onChange={onChange}
         placeholder={placeholder}
-        className={`w-full bg-white/5 border rounded-xl px-4 py-3 text-white transition-all duration-300 focus:outline-none focus:ring-1 ${error ? 'border-red-500/50 focus:ring-red-500/50' : 'border-white/10 focus:ring-vestra-accent/50 hover:bg-white/10'}`}
+        className={`w-full rounded-xl border bg-slate-50 px-4 py-3 text-vestra-textDark shadow-sm transition-all duration-300 placeholder:text-vestra-textDarkMuted focus:bg-white focus:outline-none focus:ring-2 ${error ? 'border-red-500/50 focus:ring-red-500/20' : 'border-slate-200 focus:border-vestra-accent/60 focus:ring-vestra-accent/20 hover:border-slate-300 hover:bg-white'}`}
       />
       {error && <p className="text-xs text-red-400">{error}</p>}
     </div>
@@ -57,10 +57,7 @@ export function Login() {
     }, 1200)
   }
   return (
-    <div className="min-h-screen bg-vestra-bg text-vestra-text flex flex-col items-center justify-center relative overflow-hidden p-6">
-      {/* Background Glow */}
-      <div className="absolute inset-0 bg-glow-purple opacity-40 pointer-events-none" />
-
+    <div className="dashboard-shell min-h-screen bg-slate-50 text-vestra-textDark flex flex-col items-center justify-center relative overflow-hidden p-6">
       <div className="w-full max-w-md relative z-10 flex flex-col items-center">
         {/* Logo */}
         <div className="flex items-center gap-3 mb-8">
@@ -128,12 +125,12 @@ export function Login() {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white transition-all duration-300 focus:outline-none focus:ring-1 focus:ring-vestra-accent/50 hover:bg-white/10 pr-12"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 pr-12 text-vestra-textDark shadow-sm transition-all duration-300 focus:border-vestra-accent/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-vestra-accent/20 hover:border-slate-300 hover:bg-white"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-vestra-textMuted hover:text-white transition-colors"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-vestra-textMuted hover:text-vestra-textDark transition-colors"
                   >
                     {showPassword ? (
                       <EyeOff className="w-5 h-5" />
@@ -155,7 +152,7 @@ export function Login() {
                       className="sr-only"
                     />
                     <div
-                      className={`w-5 h-5 rounded border-2 transition-all duration-300 ${rememberMe ? 'bg-vestra-accent border-vestra-accent' : 'border-white/20 group-hover:border-white/40'}`}
+                      className={`w-5 h-5 rounded border-2 transition-all duration-300 ${rememberMe ? 'bg-vestra-accent border-vestra-accent' : 'border-slate-300 bg-white group-hover:border-vestra-accent/50'}`}
                     >
                       {rememberMe && (
                         <motion.svg
@@ -176,7 +173,7 @@ export function Login() {
                       )}
                     </div>
                   </div>
-                  <span className="text-sm text-vestra-textMuted group-hover:text-white transition-colors">
+                  <span className="text-sm text-vestra-textMuted group-hover:text-vestra-textDark transition-colors">
                     Remember me
                   </span>
                 </label>

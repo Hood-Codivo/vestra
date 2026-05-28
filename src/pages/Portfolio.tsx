@@ -1,7 +1,7 @@
-import { useState } from 'react'
-import { DashboardLayout } from '../components/DashboardLayout'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Link, useNavigate } from 'react-router-dom'
+import { useState } from "react";
+import { DashboardLayout } from "../components/DashboardLayout";
+import { motion, AnimatePresence } from "framer-motion";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Lock,
   Unlock,
@@ -12,171 +12,171 @@ import {
   DollarSign,
   CheckCircle2,
   TrendingUp,
-} from 'lucide-react'
+} from "lucide-react";
 // Mock Data
 const summaryStats = [
   {
-    label: 'Total Invested',
-    value: 'NGN 7.4M',
-    trend: '+12%',
+    label: "Total Invested",
+    value: "NGN 7.4M",
+    trend: "+12%",
     trendUp: true,
   },
   {
-    label: 'Total Earnings',
-    value: 'NGN 345K',
-    trend: '+4.2%',
+    label: "Total Earnings",
+    value: "NGN 345K",
+    trend: "+4.2%",
     trendUp: true,
   },
   {
-    label: 'Active Investments',
-    value: '3',
+    label: "Active Investments",
+    value: "3",
     trend: null,
     trendUp: null,
   },
   {
-    label: 'Next Payout',
-    value: 'Jul 15',
-    subtext: '$250 (Eurobond)',
+    label: "Next Payout",
+    value: "Jul 15",
+    subtext: "$250 (Eurobond)",
   },
-]
+];
 const investments = [
   {
-    id: 'eurobond',
-    type: 'eurobond',
-    assetName: 'FGN Eurobond',
-    amount: '$5,000',
-    yieldRate: '10.0%',
-    status: 'Paying Coupons',
-    highlight: 'Next payout in 14 days',
+    id: "eurobond",
+    type: "eurobond",
+    assetName: "FGN Eurobond",
+    amount: "$5,000",
+    yieldRate: "10.0%",
+    status: "Paying Coupons",
+    highlight: "Next payout in 14 days",
     progress: 15,
-    accrued: '$425',
-    currency: 'USD',
+    accrued: "$425",
+    currency: "USD",
   },
   {
-    id: 'v1',
-    type: 'tbill',
-    assetName: 'Nigerian Treasury Bills',
-    amount: 'NGN 2.4M',
-    yieldRate: '14.5%',
-    status: 'Frozen',
-    highlight: 'Matures in 182 days',
+    id: "v1",
+    type: "tbill",
+    assetName: "Nigerian Treasury Bills",
+    amount: "NGN 2.4M",
+    yieldRate: "14.5%",
+    status: "Frozen",
+    highlight: "Matures in 182 days",
     progress: 45,
-    accrued: 'NGN 156K',
-    currency: 'NGN',
+    accrued: "NGN 156K",
+    currency: "NGN",
   },
   {
-    id: 'v2',
-    type: 'bond',
-    assetName: 'FGN Savings Bond',
-    amount: 'NGN 5.0M',
-    yieldRate: '16.2%',
-    status: 'Active',
-    highlight: 'Next payout in 45 days',
+    id: "v2",
+    type: "bond",
+    assetName: "FGN Savings Bond",
+    amount: "NGN 5.0M",
+    yieldRate: "16.2%",
+    status: "Active",
+    highlight: "Next payout in 45 days",
     progress: 15,
-    accrued: 'NGN 189K',
-    currency: 'NGN',
+    accrued: "NGN 189K",
+    currency: "NGN",
   },
-]
+];
 const maturedInvestments = [
   {
-    id: 'm1',
-    type: 'tbill',
-    assetName: 'Nigerian Treasury Bills',
-    principal: 'NGN 1.5M',
-    earned: 'NGN 108K',
-    payout: 'NGN 1.608M',
-    yieldRate: '14.4%',
-    maturedOn: 'May 02, 2026',
+    id: "m1",
+    type: "tbill",
+    assetName: "Nigerian Treasury Bills",
+    principal: "NGN 1.5M",
+    earned: "NGN 108K",
+    payout: "NGN 1.608M",
+    yieldRate: "14.4%",
+    maturedOn: "May 02, 2026",
     daysToAct: 11,
-    currency: 'NGN',
+    currency: "NGN",
   },
   {
-    id: 'm2',
-    type: 'bond',
-    assetName: 'FGN Savings Bond',
-    principal: 'NGN 2.0M',
-    earned: 'NGN 324K',
-    payout: 'NGN 2.324M',
-    yieldRate: '16.2%',
-    maturedOn: 'Apr 28, 2026',
+    id: "m2",
+    type: "bond",
+    assetName: "FGN Savings Bond",
+    principal: "NGN 2.0M",
+    earned: "NGN 324K",
+    payout: "NGN 2.324M",
+    yieldRate: "16.2%",
+    maturedOn: "Apr 28, 2026",
     daysToAct: 15,
-    currency: 'NGN',
+    currency: "NGN",
   },
-]
+];
 const completedInvestments = [
   {
-    id: 'c1',
-    type: 'tbill',
-    assetName: 'Nigerian Treasury Bills',
-    principal: 'NGN 1.0M',
-    earned: 'NGN 72K',
-    totalReturn: 'NGN 1.072M',
-    yieldRate: '14.4%',
-    duration: '182 days',
-    completedOn: 'Mar 12, 2026',
-    currency: 'NGN',
+    id: "c1",
+    type: "tbill",
+    assetName: "Nigerian Treasury Bills",
+    principal: "NGN 1.0M",
+    earned: "NGN 72K",
+    totalReturn: "NGN 1.072M",
+    yieldRate: "14.4%",
+    duration: "182 days",
+    completedOn: "Mar 12, 2026",
+    currency: "NGN",
   },
   {
-    id: 'c2',
-    type: 'bond',
-    assetName: 'FGN Bond',
-    principal: 'NGN 3.0M',
-    earned: 'NGN 510K',
-    totalReturn: 'NGN 3.510M',
-    yieldRate: '17.0%',
-    duration: '2 years',
-    completedOn: 'Jan 20, 2026',
-    currency: 'NGN',
+    id: "c2",
+    type: "bond",
+    assetName: "FGN Bond",
+    principal: "NGN 3.0M",
+    earned: "NGN 510K",
+    totalReturn: "NGN 3.510M",
+    yieldRate: "17.0%",
+    duration: "2 years",
+    completedOn: "Jan 20, 2026",
+    currency: "NGN",
   },
   {
-    id: 'c3',
-    type: 'eurobond',
-    assetName: 'FGN Eurobond',
-    principal: '$3,000',
-    earned: '$600',
-    totalReturn: '$3,600',
-    yieldRate: '10.0%',
-    duration: '2 years',
-    completedOn: 'Dec 05, 2025',
-    currency: 'USD',
+    id: "c3",
+    type: "eurobond",
+    assetName: "FGN Eurobond",
+    principal: "$3,000",
+    earned: "$600",
+    totalReturn: "$3,600",
+    yieldRate: "10.0%",
+    duration: "2 years",
+    completedOn: "Dec 05, 2025",
+    currency: "USD",
   },
-]
-type TabId = 'active' | 'matured' | 'completed'
+];
+type TabId = "active" | "matured" | "completed";
 export function Portfolio() {
-  const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<TabId>('active')
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<TabId>("active");
   const getStatusConfig = (status: string) => {
     switch (status) {
-      case 'Frozen':
+      case "Frozen":
         return {
           icon: Lock,
-          color: 'text-blue-400',
-          bg: 'bg-blue-400/10',
-          border: 'border-blue-400/20',
-        }
-      case 'Active':
+          color: "text-blue-400",
+          bg: "bg-blue-400/10",
+          border: "border-blue-400/20",
+        };
+      case "Active":
         return {
           icon: Unlock,
-          color: 'text-green-400',
-          bg: 'bg-green-400/10',
-          border: 'border-green-400/20',
-        }
-      case 'Paying Coupons':
+          color: "text-green-400",
+          bg: "bg-green-400/10",
+          border: "border-green-400/20",
+        };
+      case "Paying Coupons":
         return {
           icon: DollarSign,
-          color: 'text-vestra-accent',
-          bg: 'bg-vestra-accent/10',
-          border: 'border-vestra-accent/20',
-        }
+          color: "text-vestra-accent",
+          bg: "bg-vestra-accent/10",
+          border: "border-vestra-accent/20",
+        };
       default:
         return {
           icon: Clock,
-          color: 'text-gray-400',
-          bg: 'bg-gray-400/10',
-          border: 'border-gray-400/20',
-        }
+          color: "text-gray-400",
+          bg: "bg-gray-400/10",
+          border: "border-gray-400/20",
+        };
     }
-  }
+  };
   return (
     <DashboardLayout>
       <div className="space-y-10 md:space-y-12 pb-20">
@@ -217,7 +217,7 @@ export function Portfolio() {
                 </p>
                 {stat.trend && (
                   <span
-                    className={`text-xs font-medium px-2 py-1 rounded-md ${stat.trendUp ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}`}
+                    className={`text-xs font-medium px-2 py-1 rounded-md ${stat.trendUp ? "bg-green-500/10 text-green-400" : "bg-red-500/10 text-red-400"}`}
                   >
                     {stat.trend}
                   </span>
@@ -234,11 +234,11 @@ export function Portfolio() {
 
         {/* Tabs */}
         <div className="flex gap-2 border-b border-white/10 pb-px overflow-x-auto">
-          {(['active', 'matured', 'completed'] as TabId[]).map((tab) => (
+          {(["active", "matured", "completed"] as TabId[]).map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
-              className={`shrink-0 px-4 sm:px-6 py-3 text-sm font-medium capitalize tracking-wider transition-colors relative ${activeTab === tab ? 'text-white' : 'text-vestra-textMuted hover:text-white/80'}`}
+              className={`shrink-0 px-4 sm:px-6 py-3 text-sm font-medium capitalize tracking-wider transition-colors relative ${activeTab === tab ? "text-vestra-accent" : "text-vestra-textMuted hover:text-vestra-accent"}`}
             >
               {tab}
               {activeTab === tab && (
@@ -247,7 +247,7 @@ export function Portfolio() {
                   className="absolute bottom-0 left-0 right-0 h-0.5 bg-vestra-accent"
                   initial={false}
                   transition={{
-                    type: 'spring',
+                    type: "spring",
                     stiffness: 300,
                     damping: 30,
                   }}
@@ -278,12 +278,12 @@ export function Portfolio() {
             }}
             className="space-y-6"
           >
-            {activeTab === 'active' &&
+            {activeTab === "active" &&
               (investments.length > 0 ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {investments.map((inv, i) => {
-                    const statusConfig = getStatusConfig(inv.status)
-                    const StatusIcon = statusConfig.icon
+                    const statusConfig = getStatusConfig(inv.status);
+                    const StatusIcon = statusConfig.icon;
                     return (
                       <motion.div
                         key={inv.id}
@@ -310,9 +310,9 @@ export function Portfolio() {
                               {inv.assetName}
                             </h3>
                             <p className="text-sm text-vestra-textMuted flex items-center gap-1.5">
-                              {inv.type === 'eurobond'
-                                ? 'USD-denominated'
-                                : 'Government-backed asset'}
+                              {inv.type === "eurobond"
+                                ? "USD-denominated"
+                                : "Government-backed asset"}
                             </p>
                           </div>
                           <div
@@ -353,9 +353,9 @@ export function Portfolio() {
                               {inv.highlight}
                             </p>
                             <p className="text-xs text-vestra-textMuted">
-                              {inv.type === 'eurobond'
-                                ? 'Pays every 6 months'
-                                : 'Locked until maturity'}
+                              {inv.type === "eurobond"
+                                ? "Pays every 6 months"
+                                : "Locked until maturity"}
                             </p>
                           </div>
                         </div>
@@ -391,8 +391,8 @@ export function Portfolio() {
                           <button
                             onClick={() =>
                               navigate(
-                                inv.type === 'eurobond'
-                                  ? '/eurobond-holding'
+                                inv.type === "eurobond"
+                                  ? "/eurobond-holding"
                                   : `/portfolio/${inv.id}`,
                               )
                             }
@@ -403,7 +403,7 @@ export function Portfolio() {
                           </button>
                         </div>
                       </motion.div>
-                    )
+                    );
                   })}
                 </div>
               ) : (
@@ -426,7 +426,7 @@ export function Portfolio() {
                 </div>
               ))}
 
-            {activeTab === 'matured' &&
+            {activeTab === "matured" &&
               (maturedInvestments.length > 0 ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {maturedInvestments.map((inv, i) => (
@@ -513,7 +513,7 @@ export function Portfolio() {
                           Withdraw
                         </button>
                         <button
-                          onClick={() => navigate('/assets')}
+                          onClick={() => navigate("/assets")}
                           className="py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium transition-colors"
                         >
                           Reinvest
@@ -537,7 +537,7 @@ export function Portfolio() {
                 </div>
               ))}
 
-            {activeTab === 'completed' &&
+            {activeTab === "completed" &&
               (completedInvestments.length > 0 ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                   {completedInvestments.map((inv, i) => (
@@ -626,7 +626,7 @@ export function Portfolio() {
 
                       {/* Action */}
                       <button
-                        onClick={() => navigate('/assets')}
+                        onClick={() => navigate("/assets")}
                         className="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white font-medium transition-colors mt-auto"
                       >
                         Reinvest Similar
@@ -652,5 +652,5 @@ export function Portfolio() {
         </AnimatePresence>
       </div>
     </DashboardLayout>
-  )
+  );
 }

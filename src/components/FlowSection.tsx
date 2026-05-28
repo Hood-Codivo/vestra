@@ -2,7 +2,7 @@ import { flow } from "../data";
 
 export function FlowSection() {
   return (
-    <section className="bg-[#F5F5F5] px-6 py-24" id="flow">
+    <section className="bg-white px-6 py-24" id="flow">
       <div className="mx-auto max-w-[88rem]">
         <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -24,7 +24,7 @@ export function FlowSection() {
             const Icon = item.icon;
             return (
               <article
-                className="rounded-2xl border border-black/10 bg-white/55 p-6"
+                className="rounded-2xl border border-black/10 bg-white p-6 shadow-sm"
                 key={item.phase}
               >
                 <div className="mb-8 flex items-center justify-between">
