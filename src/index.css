@@ -18,6 +18,15 @@
   font-display: swap;
 }
 
+@keyframes ticker-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 html,
 body {
   margin: 0;

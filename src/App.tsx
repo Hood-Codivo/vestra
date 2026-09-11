@@ -1,13 +1,16 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { BackedBy } from "./components/BackedBy";
-import { FlowSection } from "./components/FlowSection";
-import { Footer } from "./components/Footer";
-import { Hero } from "./components/Hero";
-import { Info } from "./components/Info";
-import { Infrastructure } from "./components/Infrastructure";
-import { Navbar } from "./components/Navbar";
-import { SecurityRules } from "./components/SecurityRules";
-import { UseCases } from "./components/UseCases";
+import { AssetTypes } from "./components/landing/AssetTypes";
+import { CTASection } from "./components/landing/CTASection";
+import { FAQSection } from "./components/landing/FAQSection";
+import { HowItWorks } from "./components/landing/HowItWorks";
+import { LandingFooter } from "./components/landing/LandingFooter";
+import { LandingHero } from "./components/landing/LandingHero";
+import { LandingNavbar } from "./components/landing/LandingNavbar";
+import { PortfolioPreview } from "./components/landing/PortfolioPreview";
+import { StatsSection } from "./components/landing/StatsSection";
+import { TrustedInfrastructure } from "./components/landing/TrustedInfrastructure";
+import { TrustFeatures } from "./components/landing/TrustFeatures";
+import { WhyVestra } from "./components/landing/WhyVestra";
 import { AssetDetails } from "./pages/AssetDetails";
 import { Assets } from "./pages/Assets";
 import { Dashboard } from "./pages/Dashboard";
@@ -26,29 +29,18 @@ import { Withdraw } from "./pages/Withdraw";
 function LandingPage() {
   return (
     <div className="flex flex-col bg-white antialiased">
-      <div className="container relative mx-auto flex h-screen w-full flex-col overflow-hidden">
-        <Navbar />
-        <Hero />
-      </div>
-      <Info />
-      <FlowSection />
-      <Infrastructure />
-      <SecurityRules />
-      <BackedBy />
-      <UseCases />
-      <Footer />
-
-      <style>{`
-        @keyframes marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-
-        @keyframes backers-marquee {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-      `}</style>
+      <LandingNavbar />
+      <LandingHero />
+      <TrustedInfrastructure />
+      <StatsSection />
+      <WhyVestra />
+      <HowItWorks />
+      <PortfolioPreview />
+      <AssetTypes />
+      <TrustFeatures />
+      <FAQSection />
+      <CTASection />
+      <LandingFooter />
     </div>
   );
 }

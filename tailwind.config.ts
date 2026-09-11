@@ -16,10 +16,20 @@ export default {
           accent: "#a78bfa",
           accentHover: "#c4b5fd",
         },
+        landing: {
+          bg: "#0c2620",
+          bgDeep: "#081a15",
+          cream: "#f6f2e9",
+          ink: "#132a22",
+          gold: "#c8a05a",
+          goldMuted: "#a98a56",
+        },
       },
       fontFamily: {
         sans: ['"TT Norms Pro"', "Arial", "sans-serif"],
         inter: ["Inter", '"TT Norms Pro"', "Arial", "sans-serif"],
+        serif: ['"Playfair Display"', "Georgia", "serif"],
+        newsreader: ['"Newsreader"', "Georgia", "serif"],
       },
       backgroundImage: {
         "glow-purple":
