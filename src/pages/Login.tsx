@@ -24,7 +24,10 @@ export function Login() {
 
     const result = signinSchema.safeParse({ email, password });
     if (!result.success) {
-      setError(result.error.issues[0]?.message ?? "Please check your details and try again.");
+      setError(
+        result.error.issues[0]?.message ??
+          "Please check your details and try again.",
+      );
       return;
     }
     setError("");
@@ -37,7 +40,9 @@ export function Login() {
       },
       onError: (err) => {
         const message =
-          err instanceof ApiError ? err.message : "We couldn't sign you in. Please try again.";
+          err instanceof ApiError
+            ? err.message
+            : "We couldn't sign you in. Please try again.";
         setError(message);
         toast.error(message);
       },
@@ -59,9 +64,7 @@ export function Login() {
       subtitle="Access your portfolio and discover institutional-grade investment opportunities."
     >
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl sm:p-10">
-        <h2 className="font-[Newsreader] text-3xl text-landing-ink">
-          Sign in
-        </h2>
+        <h2 className="font-[Newsreader] text-3xl text-landing-ink">Sign in</h2>
         <p className="mt-2 text-base text-black/55">
           Welcome back. Continue your investment journey.
         </p>
@@ -129,7 +132,11 @@ export function Login() {
           >
             {isLoading ? (
               <>
-                <Loader2 aria-hidden="true" className="animate-spin" size={18} />
+                <Loader2
+                  aria-hidden="true"
+                  className="animate-spin"
+                  size={18}
+                />
                 Signing in...
               </>
             ) : (
@@ -146,13 +153,13 @@ export function Login() {
             <div className="h-px flex-1 bg-black/10" />
           </div>
 
-          <button
+          {/* <button
             className="flex w-full items-center justify-center gap-3 rounded-xl border border-black/10 py-3.5 font-medium text-landing-ink transition-colors duration-200 hover:bg-black/[0.02]"
             type="button"
           >
             <GoogleIcon />
             Continue with Google
-          </button>
+          </button> */}
         </form>
 
         <p className="mt-8 text-center text-sm text-black/55">
