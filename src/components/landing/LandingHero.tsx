@@ -31,7 +31,7 @@ export function LandingHero() {
         }}
       />
 
-      <div className="relative z-10 flex flex-1 items-center px-6 pb-16 pt-28 md:px-14 lg:pt-24">
+      {/* <div className="relative z-10 flex flex-1 items-center px-6 pb-16 pt-28 md:px-14 lg:pt-24">
         <div className="mx-auto w-full max-w-[90rem]">
           <div className="max-w-2xl">
             <h1 className="font-[Newsreader] text-6xl leading-[1.05] text-white md:text-5xl lg:text-[5.25rem]">
@@ -62,7 +62,7 @@ export function LandingHero() {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* <div className="relative z-10">
         <LandingTicker />
