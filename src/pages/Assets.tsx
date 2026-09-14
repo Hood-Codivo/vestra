@@ -1,90 +1,193 @@
-import { DashboardLayout } from '../components/DashboardLayout'
-import { AssetCard } from '../components/AssetCard'
-import { motion } from 'framer-motion'
-const allAssets = [
-  {
-    id: 'ntb',
-    name: 'Nigerian Treasury Bills',
-    description:
-      'Short-term discount instruments issued by the CBN on behalf of the Federal Government. Capital protected with guaranteed returns.',
-    yieldRange: '10.5% - 16.0%',
-    duration: '364 Days',
-  },
-  {
-    id: 'fgn-bond',
-    name: 'FGN Bond',
-    description:
-      'Long-term Federal Government bond with semi-annual coupon payments and sovereign backing.',
-    yieldRange: '15.5% - 18.5%',
-    duration: '10 Years',
-  },
-  {
-    id: 'fgn-savings-bond',
-    name: 'FGN Savings Bond',
-    description:
-      'Retail savings instrument designed for everyday investors with quarterly interest payments.',
-    yieldRange: '11.0% - 13.5%',
-    duration: '3 Years',
-  },
-  {
-    id: 'eurobond',
-    name: 'FGN Eurobond',
-    description:
-      'Dollar-denominated sovereign bond issued in international capital markets by the Federal Government.',
-    yieldRange: '8.5% - 10.0%',
-    duration: '10 Years',
-  },
-]
-export function Assets() {
-  return (
-    <DashboardLayout>
-      <div className="space-y-10 md:space-y-12 pb-12">
-        <div className="max-w-3xl">
-          <motion.div
-            initial={{
-              opacity: 0,
-              y: 10,
-            }}
-            animate={{
-              opacity: 1,
-              y: 0,
-            }}
-          >
-            <span className="inline-block py-1 px-3 rounded-full bg-white/5 border border-white/10 text-xs font-semibold tracking-widest uppercase text-vestra-textMuted mb-6">
-              Primary Market
-            </span>
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-6 tracking-tight leading-tight">
-              Sovereign Yield <br />
-              <span className="text-gradient">Redefined</span>
-            </h1>
-            <p className="text-base md:text-xl text-vestra-textMuted leading-relaxed">
-              Convert fiat into risk-isolated sovereign Treasury Bills through
-              smart-contract digital vaults without compromising custody.
-            </p>
-          </motion.div>
-        </div>
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { DashboardLayout } from "../components/DashboardLayout";
+import { FeaturedTokenCard } from "../components/opportunities/FeaturedTokenCard";
+import { TokenCard } from "../components/opportunities/TokenCard";
+import { TokenCardSkeleton } from "../components/opportunities/TokenCardSkeleton";
+import { TokenDetailsModal } from "../components/opportunities/TokenDetailsModal";
+import {
+  TokenFilterBar,
+  type TokenSortOption,
+} from "../components/opportunities/TokenFilterBar";
+import { TokenPagination } from "../components/opportunities/TokenPagination";
+import {
+  getTokenStatus,
+  tokenYield,
+} from "../components/opportunities/tokenFormat";
+import { useTokens } from "../hooks/useTokens";
+import type { GetEquityToken } from "../lib/api/tokens";
+import { ApiError } from "../lib/http";
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {allAssets.map((asset, i) => (
-            <motion.div
-              key={asset.id}
-              initial={{
-                opacity: 0,
-                y: 20,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                delay: i * 0.1 + 0.2,
-              }}
+export function Assets() {
+  const navigate = useNavigate();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All Types");
+  const [sort, setSort] = useState<TokenSortOption>("yield");
+  const [selectedToken, setSelectedToken] = useState<GetEquityToken | null>(
+    null,
+  );
+
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useTokens(page);
+
+  function handleSearchChange(value: string) {
+    setSearch(value);
+    setPage(1);
+  }
+
+  function handleCategoryChange(value: string) {
+    setActiveCategory(value);
+    setPage(1);
+  }
+
+  const today = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  const tokens = data?.data.data.tokens ?? [];
+
+  const categories = useMemo(() => {
+    const unique = Array.from(
+      new Set(tokens.map((t) => t.investment_category)),
+    );
+    return ["All Types", ...unique];
+  }, [tokens]);
+
+  const filtered = useMemo(() => {
+    const list = tokens.filter((token) => {
+      const matchesSearch =
+        token.name.toLowerCase().includes(search.trim().toLowerCase()) ||
+        token.symbol.toLowerCase().includes(search.trim().toLowerCase());
+      const matchesCategory =
+        activeCategory === "All Types" ||
+        token.investment_category === activeCategory;
+      return matchesSearch && matchesCategory;
+    });
+
+    return [...list].sort((a, b) => {
+      if (sort === "yield") return tokenYield(b) - tokenYield(a);
+      if (sort === "minimum")
+        return (a.min_trade?.buy ?? 0) - (b.min_trade?.buy ?? 0);
+      return new Date(a.maturity).getTime() - new Date(b.maturity).getTime();
+    });
+  }, [tokens, search, activeCategory, sort]);
+
+  const featured = useMemo(() => {
+    const open = tokens.filter((t) => getTokenStatus(t) === "Open");
+    const pool = open.length > 0 ? open : tokens;
+    return pool.reduce<GetEquityToken | null>((best, current) => {
+      if (!best) return current;
+      return tokenYield(current) > tokenYield(best) ? current : best;
+    }, null);
+  }, [tokens]);
+
+  return (
+    <DashboardLayout title="Investment Opportunities" subtitle={today}>
+      <TokenFilterBar
+        search={search}
+        onSearchChange={handleSearchChange}
+        categories={categories}
+        activeCategory={activeCategory}
+        onCategoryChange={handleCategoryChange}
+        sort={sort}
+        onSortChange={setSort}
+      />
+
+      <div className="space-y-10 pb-16">
+        {isError ? (
+          <div className="rounded-2xl border border-red-100 bg-red-50 p-8 text-center">
+            <AlertTriangle className="mx-auto h-8 w-8 text-red-400" />
+            <p className="mt-3 text-sm text-red-600">
+              {error instanceof ApiError
+                ? error.message
+                : "We couldn't load investment opportunities."}
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-vestra-sidebar px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep"
             >
-              <AssetCard {...asset} />
-            </motion.div>
-          ))}
-        </div>
+              <RefreshCw className="h-4 w-4" />
+              Try again
+            </button>
+          </div>
+        ) : isLoading ? (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <TokenCardSkeleton key={i} />
+            ))}
+          </div>
+        ) : (
+          <>
+            {featured && (
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-vestra-textDarkMuted">
+                  Featured Opportunity
+                </p>
+                <FeaturedTokenCard
+                  token={featured}
+                  onInvest={() => navigate(`/invest/${featured._id}`)}
+                />
+              </div>
+            )}
+
+            <div id="all-investments">
+              <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+                <h2 className="font-newsreader text-2xl text-vestra-textDark">
+                  All Investments
+                </h2>
+                <p className="text-sm text-vestra-textDarkMuted">
+                  {filtered.length} instrument{filtered.length === 1 ? "" : "s"} available
+                </p>
+              </div>
+
+              {filtered.length > 0 ? (
+                <div
+                  className={`mt-6 grid grid-cols-1 gap-6 md:grid-cols-2 transition-opacity ${isFetching ? "opacity-60" : ""}`}
+                >
+                  {filtered.map((token, i) => (
+                    <TokenCard
+                      key={token._id}
+                      token={token}
+                      index={i}
+                      onInvest={() => navigate(`/invest/${token._id}`)}
+                      onViewDetails={() => setSelectedToken(token)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-12 text-center">
+                  <p className="text-vestra-textDarkMuted">
+                    No investments on this page match your filters. Try
+                    adjusting them, or browse another page.
+                  </p>
+                </div>
+              )}
+
+              {data && (
+                <div className="mt-8">
+                  <TokenPagination
+                    page={data.data.data.page}
+                    pages={data.data.data.pages}
+                    total={data.data.data.total}
+                    onPageChange={setPage}
+                  />
+                </div>
+              )}
+            </div>
+          </>
+        )}
       </div>
+
+      <TokenDetailsModal
+        token={selectedToken}
+        onClose={() => setSelectedToken(null)}
+      />
     </DashboardLayout>
-  )
+  );
 }

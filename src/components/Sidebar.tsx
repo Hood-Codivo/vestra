@@ -1,100 +1,135 @@
-import { NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import type { LucideIcon } from "lucide-react";
+import Logo from "../assets/logo.png";
 import {
-  LayoutDashboard,
-  Wallet,
-  Briefcase,
+  LayoutGrid,
+  Layers,
+  PieChart,
   ArrowLeftRight,
-  Settings,
+  WalletMinimal,
   LogOut,
-} from 'lucide-react'
-import { motion } from 'framer-motion'
-import { Logo } from './Logo'
-const navItems = [
-  {
-    icon: LayoutDashboard,
-    label: 'Dashboard',
-    path: '/dashboard',
-  },
-  {
-    icon: Wallet,
-    label: 'Assets',
-    path: '/assets',
-  },
-  {
-    icon: Briefcase,
-    label: 'Portfolio',
-    path: '/portfolio',
-  },
-  {
-    icon: ArrowLeftRight,
-    label: 'Transactions',
-    path: '/transactions',
-  },
-  {
-    icon: Settings,
-    label: 'Settings',
-    path: '/settings',
-  },
-]
-export function Sidebar() {
-  const navigate = useNavigate()
-  return (
-    <div className="w-16 md:w-64 h-screen border-r border-slate-200 bg-white/90 backdrop-blur-xl flex flex-col fixed left-0 top-0 z-40 text-vestra-textDark shadow-sm">
-      <div className="px-3 py-5 md:p-8 flex items-center justify-center md:justify-start gap-3">
-        <Logo size={30} inverted={false} />
-        <span className="hidden md:inline text-xl font-bold tracking-widest">
-          VESTRA
-        </span>
-      </div>
+  ChevronRight,
+} from "lucide-react";
+import { motion } from "framer-motion";
+import { useAuth } from "../context/AuthContext";
 
-      <nav className="flex-1 px-2 md:px-4 py-4 md:py-6 space-y-2">
+interface NavItemDef {
+  icon: LucideIcon;
+  label: string;
+  path: string;
+}
+
+const navItems: NavItemDef[] = [
+  { icon: LayoutGrid, label: "Overview", path: "/dashboard" },
+  { icon: Layers, label: "Investment Opportunities", path: "/assets" },
+  { icon: PieChart, label: "Portfolio", path: "/portfolio" },
+  { icon: ArrowLeftRight, label: "Transactions", path: "/transactions" },
+  { icon: WalletMinimal, label: "Wallet", path: "/wallet" },
+];
+
+const accountItems: NavItemDef[] = [];
+
+function SidebarNavLink({ icon: Icon, label, path }: NavItemDef) {
+  return (
+    <NavLink
+      to={path}
+      title={label}
+      aria-label={label}
+      className={({ isActive }) =>
+        `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 relative ${isActive ? "bg-white/10 text-white" : "text-vestra-cream/60 hover:bg-white/5 hover:text-white"}`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <Icon className="w-5 h-5 shrink-0" />
+          <span className="text-sm font-medium truncate">{label}</span>
+          {isActive && (
+            <motion.div
+              layoutId="active-nav"
+              className="absolute left-0 w-1 h-8 bg-vestra-accent rounded-r-full"
+              initial={false}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            />
+          )}
+        </>
+      )}
+    </NavLink>
+  );
+}
+
+function getInitials(firstName?: string, lastName?: string) {
+  const initials =
+    `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
+  return initials || "VE";
+}
+
+export function Sidebar() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  return (
+    <div className="hidden md:flex w-64 h-screen bg-vestra-sidebar flex-col fixed left-0 top-0 z-40 text-vestra-cream/70">
+      <Link
+        to="/"
+        aria-label="Vestra home"
+        className="p-8 flex items-center gap-3"
+      >
+        <img src={Logo} className="h-8 w-auto" alt="Vestra Logo" />
+      </Link>
+
+      <nav className="flex-1 px-4 py-2 space-y-1 overflow-y-auto">
         {navItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            title={item.label}
-            aria-label={item.label}
-            className={({ isActive }) =>
-              `flex items-center justify-center md:justify-start gap-3 px-3 md:px-4 py-3 rounded-xl transition-all duration-300 relative ${isActive ? 'bg-vestra-accent/10 text-vestra-accent shadow-sm ring-1 ring-vestra-accent/20' : 'text-vestra-textDarkMuted hover:bg-slate-100 hover:text-vestra-textDark'}`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <item.icon
-                  className="w-5 h-5"
-                />
-                <span className="hidden md:inline font-medium">
-                  {item.label}
-                </span>
-                {isActive && (
-                  <motion.div
-                    layoutId="active-nav"
-                    className="absolute left-0 w-1 h-8 bg-vestra-accent rounded-r-full"
-                    initial={false}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 300,
-                      damping: 30,
-                    }}
-                  />
-                )}
-              </>
-            )}
-          </NavLink>
+          <SidebarNavLink key={item.path} {...item} />
         ))}
+
+        {accountItems.length > 0 && (
+          <>
+            <p className="px-4 pt-6 pb-2 text-xs font-semibold tracking-wider text-vestra-cream/40 uppercase">
+              Account
+            </p>
+            {accountItems.map((item) => (
+              <SidebarNavLink key={item.path} {...item} />
+            ))}
+          </>
+        )}
       </nav>
 
-      <div className="p-2 md:p-4 border-t border-slate-200">
+      <div className="p-4 border-t border-white/10 space-y-1">
         <button
-          onClick={() => navigate('/login')}
-          title="Logout"
-          aria-label="Logout"
-          className="flex items-center justify-center md:justify-start gap-3 px-3 md:px-4 py-3 w-full rounded-xl text-vestra-textDarkMuted hover:bg-slate-100 hover:text-vestra-textDark transition-all duration-300"
+          onClick={() => navigate("/profile")}
+          title="View profile"
+          className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors duration-300 hover:bg-white/5"
         >
-          <LogOut className="w-5 h-5" />
-          <span className="hidden md:inline font-medium">Logout</span>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-vestra-accent/20 text-sm font-semibold text-vestra-accent">
+            {getInitials(user?.firstName, user?.lastName)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-white">
+              {user ? `${user.firstName} ${user.lastName}` : "Loading…"}
+            </p>
+            <p className="flex items-center gap-1 text-xs text-vestra-cream/50">
+              <span className="h-1.5 w-1.5 rounded-full bg-vestra-teal" />
+              Verified Investor
+            </p>
+          </div>
+          <ChevronRight className="h-4 w-4 shrink-0 text-vestra-cream/40" />
+        </button>
+
+        <button
+          onClick={handleLogout}
+          title="Log out"
+          aria-label="Log out"
+          className="flex items-center gap-3 px-4 py-3 w-full rounded-xl text-vestra-cream/60 hover:bg-white/5 hover:text-white transition-all duration-300"
+        >
+          <LogOut className="w-5 h-5 shrink-0" />
+          <span className="font-medium">Log out</span>
         </button>
       </div>
     </div>
-  )
+  );
 }

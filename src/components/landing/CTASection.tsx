@@ -1,7 +1,10 @@
 import { ArrowRight } from "lucide-react";
-import { WHATSAPP_WAITLIST_URL } from "../../data/links";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 export function CTASection() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <section className="bg-white px-6 pb-24 md:px-12">
       <div className="mx-auto max-w-[90rem]">
@@ -16,16 +19,16 @@ export function CTASection() {
             </p>
           </div>
           <div className="flex flex-shrink-0 flex-wrap gap-4">
-            <a
-              className="inline-flex min-h-14 items-center rounded-lg bg-landing-cream px-6 font-[Inter] text-landing-bg transition-colors duration-200 hover:bg-white"
-              href={WHATSAPP_WAITLIST_URL}
+            <Link
+              className="inline-flex min-h-14 items-center gap-3 rounded-lg bg-[#0A3D35] px-6 font-semibold text-[#FFFFFF] transition-colors duration-200 hover:bg-white"
+              to={isAuthenticated ? "/dashboard" : "/onboarding"}
             >
               Create Free Account
-              <ArrowRight aria-hidden="true" size={14} strokeWidth={2.4} />
-            </a>
+              <ArrowRight aria-hidden="true" size={18} strokeWidth={2.2} />
+            </Link>
             <a
               className="inline-flex min-h-14 items-center rounded-lg border border-white/25 px-6 font-[Inter] text-white transition-colors duration-200 hover:bg-white/10"
-              href="mailto:hello@vestra.finance"
+              href="mailto:hello@vestra.ng"
             >
               Talk to an Advisor
             </a>

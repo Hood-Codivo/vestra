@@ -1,9 +1,9 @@
 import { ArrowRight, ShieldCheck } from "lucide-react";
-import { StepLabel } from "./StepLabel";
-import type { OnboardingData } from "./types";
+import { StepLabel } from "../onboarding/StepLabel";
+import type { KycData } from "./types";
 
 interface ReviewStepProps {
-  data: OnboardingData;
+  data: KycData;
   onEditStep: (step: number) => void;
   onSubmit: () => void;
 }
@@ -15,16 +15,14 @@ function mask(value: string) {
 
 export function ReviewStep({ data, onEditStep, onSubmit }: ReviewStepProps) {
   const rows = [
-    { label: "Full name", value: data.fullName, step: 1 },
-    { label: "Email address", value: data.email, step: 1 },
-    { label: "Bank verification number", value: mask(data.bvn), step: 3 },
-    { label: "National ID number", value: mask(data.nin), step: 4 },
-    { label: "Identity document", value: data.file?.name ?? "—", step: 5 },
+    { label: "Bank verification number", value: mask(data.bvn), step: 1 },
+    { label: "National ID number", value: mask(data.nin), step: 2 },
+    { label: "Identity document", value: data.file?.name ?? "—", step: 3 },
   ];
 
   return (
     <div>
-      <StepLabel step={5} title="Review" />
+      <StepLabel step={4} total={4} title="Review" />
       <h2 className="mt-3 font-[Newsreader] text-3xl text-landing-ink">
         Review your information
       </h2>

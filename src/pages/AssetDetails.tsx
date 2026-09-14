@@ -1,166 +1,90 @@
+import { AlertTriangle, ArrowLeft, ChevronRight, ImageOff, Loader2, ShieldCheck } from "lucide-react";
 import { useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { DashboardLayout } from "../components/DashboardLayout";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowLeft, ShieldCheck, Info, ChevronRight } from "lucide-react";
-const assetData: Record<
-  string,
-  {
-    id: string;
-    name: string;
-    description: string;
-    yieldRange: string;
-    minInvestment: string;
-    riskLevel: string;
-    taxStatus: string;
-    about: string;
-    tenures: {
-      id: string;
-      label: string;
-      yield: string;
-    }[];
-  }
-> = {
-  ntb: {
-    id: "ntb",
-    name: "Nigerian Treasury Bills",
-    description:
-      "Short-term discount instruments issued by the Central Bank of Nigeria on behalf of the Federal Government. Capital protected with guaranteed returns.",
-    yieldRange: "10.5% - 16.0%",
-    minInvestment: "NGN 50,000",
-    riskLevel: "Very Low",
-    taxStatus: "Tax Exempt",
-    about:
-      "Nigerian Treasury Bills (NTBs) are short-term debt instruments issued by the Central Bank of Nigeria on behalf of the Federal Government. They are issued at a discount to par value and mature at par. The difference between the purchase price and the maturity value represents the yield earned by the investor. NTBs are considered one of the safest investments in Nigeria as they are backed by the full faith and credit of the Federal Government.",
-    tenures: [
-      {
-        id: "91d",
-        label: "91 Days",
-        yield: "10.5%",
-      },
-      {
-        id: "182d",
-        label: "182 Days",
-        yield: "13.2%",
-      },
-      {
-        id: "364d",
-        label: "364 Days",
-        yield: "15.8%",
-      },
-    ],
-  },
-  "fgn-bond": {
-    id: "fgn-bond",
-    name: "FGN Bond",
-    description:
-      "Long-term Federal Government bond with semi-annual coupon payments. Backed by the full faith and credit of the Federal Government of Nigeria.",
-    yieldRange: "15.5% - 18.5%",
-    minInvestment: "NGN 100,000",
-    riskLevel: "Low",
-    taxStatus: "Tax Exempt",
-    about:
-      "FGN Bonds are long-term debt securities issued by the Debt Management Office (DMO) on behalf of the Federal Government of Nigeria. They pay semi-annual coupon (interest) payments and return the principal at maturity. These bonds are listed on the Nigerian Stock Exchange and can be traded in the secondary market, providing liquidity to investors.",
-    tenures: [
-      {
-        id: "5y",
-        label: "5 Years",
-        yield: "15.5%",
-      },
-      {
-        id: "7y",
-        label: "7 Years",
-        yield: "16.8%",
-      },
-      {
-        id: "10y",
-        label: "10 Years",
-        yield: "18.5%",
-      },
-    ],
-  },
-  "fgn-savings-bond": {
-    id: "fgn-savings-bond",
-    name: "FGN Savings Bond",
-    description:
-      "Retail savings instrument designed for everyday investors with quarterly interest payments and sovereign backing.",
-    yieldRange: "11.0% - 13.5%",
-    minInvestment: "NGN 5,000",
-    riskLevel: "Very Low",
-    taxStatus: "Tax Exempt",
-    about:
-      "The FGN Savings Bond is a retail bond designed to give ordinary Nigerians the opportunity to invest in Federal Government securities. It offers quarterly interest payments and has a low minimum investment threshold, making it accessible to a wide range of investors. The bond is backed by the full faith and credit of the Federal Government of Nigeria.",
-    tenures: [
-      {
-        id: "2y",
-        label: "2 Years",
-        yield: "11.0%",
-      },
-      {
-        id: "3y",
-        label: "3 Years",
-        yield: "13.5%",
-      },
-    ],
-  },
-  eurobond: {
-    id: "eurobond",
-    name: "FGN Eurobond",
-    description:
-      "Dollar-denominated sovereign bond issued in international capital markets by the Federal Government of Nigeria.",
-    yieldRange: "8.5% - 10.0%",
-    minInvestment: "USD 1,000",
-    riskLevel: "Low",
-    taxStatus: "Subject to Withholding Tax",
-    about:
-      "FGN Eurobonds are US dollar-denominated bonds issued by the Federal Government of Nigeria in international capital markets. They provide Nigerian investors with exposure to dollar-denominated returns, serving as a hedge against naira depreciation. These bonds are listed on international exchanges and are actively traded in the global bond market.",
-    tenures: [
-      {
-        id: "5y",
-        label: "5 Years",
-        yield: "8.5%",
-      },
-      {
-        id: "7y",
-        label: "7 Years",
-        yield: "9.2%",
-      },
-      {
-        id: "10y",
-        label: "10 Years",
-        yield: "10.0%",
-      },
-    ],
-  },
-};
+import { DashboardLayout } from "../components/DashboardLayout";
+import {
+  formatDate,
+  formatMoney,
+  formatTenor,
+  getTokenStatus,
+  tokenStatusStyles,
+  tokenYield,
+} from "../components/opportunities/tokenFormat";
+import { useTokenById } from "../hooks/useTokenById";
+
+function stripHtml(html: string) {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function AssetDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const asset = assetData[id || ""];
-  const [selectedTenure, setSelectedTenure] = useState(
-    asset?.tenures[asset.tenures.length - 1]?.id || "",
-  );
-  if (!asset) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const { token, isLoading, isError, notFound, refetch } = useTokenById(id);
+
+  if (isLoading) {
     return (
       <DashboardLayout>
-        <div className="max-w-4xl mx-auto space-y-8 pb-20">
+        <div className="mx-auto flex max-w-4xl items-center justify-center py-32">
+          <Loader2 className="h-8 w-8 animate-spin text-vestra-textMuted" />
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (isError) {
+    return (
+      <DashboardLayout>
+        <div className="mx-auto max-w-4xl space-y-8 pb-20">
           <Link
             to="/assets"
-            className="inline-flex items-center gap-2 text-sm font-medium text-vestra-textMuted hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-medium text-vestra-textMuted transition-colors hover:text-white"
           >
-            <ArrowLeft className="w-4 h-4" />
+            <ArrowLeft className="h-4 w-4" />
             Back to Assets
           </Link>
           <div className="glass-card rounded-2xl p-12 text-center">
-            <h2 className="text-2xl font-bold text-white mb-3">
-              Asset Not Found
-            </h2>
-            <p className="text-vestra-textMuted mb-6">
-              The asset you're looking for doesn't exist or has been removed.
+            <AlertTriangle className="mx-auto h-8 w-8 text-red-400" />
+            <p className="mt-3 text-vestra-textMuted">
+              We couldn&apos;t load this investment. Please try again.
+            </p>
+            <button
+              onClick={() => refetch()}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-vestra-accent px-6 py-2.5 font-medium text-white transition-colors hover:bg-vestra-accentHover"
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (notFound || !token) {
+    return (
+      <DashboardLayout>
+        <div className="mx-auto max-w-4xl space-y-8 pb-20">
+          <Link
+            to="/assets"
+            className="inline-flex items-center gap-2 text-sm font-medium text-vestra-textMuted transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Assets
+          </Link>
+          <div className="glass-card rounded-2xl p-12 text-center">
+            <h2 className="mb-3 text-2xl font-bold text-white">Asset Not Found</h2>
+            <p className="mb-6 text-vestra-textMuted">
+              This investment isn&apos;t in the current listing. It may have closed, or the
+              link may be out of date.
             </p>
             <Link
               to="/assets"
-              className="inline-flex items-center gap-2 bg-vestra-accent hover:bg-vestra-accentHover text-white rounded-full px-6 py-2.5 font-medium transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-vestra-accent px-6 py-2.5 font-medium text-white transition-colors hover:bg-vestra-accentHover"
             >
               Browse Assets
             </Link>
@@ -169,123 +93,129 @@ export function AssetDetails() {
       </DashboardLayout>
     );
   }
+
+  const status = getTokenStatus(token);
+  const about = token.asset?.about ? stripHtml(token.asset.about) : null;
+
+  const metrics = [
+    { label: "Annual Yield", value: `${tokenYield(token)}%` },
+    { label: "Min. Investment", value: formatMoney(token.min_trade?.buy ?? 0, token.currency) },
+    { label: "Risk Level", value: token.risk },
+    { label: "Payout", value: token.payout_frequency },
+  ];
+
+  const details = [
+    { label: "Duration", value: formatTenor(token.tenor) },
+    { label: "Maturity", value: formatDate(token.maturity) },
+    { label: "Maximum Investment", value: formatMoney(token.max_trade?.buy ?? 0, token.currency) },
+    { label: "Custodian", value: token.custodian ?? "—" },
+    { label: "Rating", value: token.rating ?? "—" },
+    { label: "Currency", value: token.currency },
+  ];
+
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto space-y-10 md:space-y-16 pb-28">
+      <div className="mx-auto max-w-4xl space-y-10 pb-28 md:space-y-16">
         <Link
           to="/assets"
-          className="inline-flex items-center gap-2 text-sm font-medium text-vestra-textMuted hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-medium text-vestra-textMuted transition-colors hover:text-white"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="h-4 w-4" />
           Back to Assets
         </Link>
 
+        <div className="relative h-48 w-full overflow-hidden rounded-3xl bg-slate-50 md:h-56">
+          {token.image && !imageFailed ? (
+            <img
+              src={token.image}
+              alt={token.name}
+              onError={() => setImageFailed(true)}
+              className="h-full w-full object-contain p-8 md:p-10"
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-slate-300">
+              <ImageOff className="h-12 w-12" />
+            </div>
+          )}
+        </div>
+
         {/* Header */}
         <div className="space-y-6">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-500/10 text-green-400 text-sm font-medium">
-            <ShieldCheck className="w-4 h-4" />
-            Capital Protected
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-sm font-medium text-vestra-textDark">
+              <ShieldCheck className="h-4 w-4" />
+              {token.investment_category}
+            </span>
+            <span
+              className={`rounded-full px-3 py-1.5 text-sm font-medium ${tokenStatusStyles[status]}`}
+            >
+              {status}
+            </span>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-white tracking-tight">
-            {asset.name}
+          <h1 className="text-4xl font-bold tracking-tight text-white md:text-5xl">
+            {token.name}
           </h1>
-          <p className="text-base md:text-xl text-vestra-textMuted leading-relaxed max-w-2xl">
-            {asset.description}
-          </p>
+          {about && (
+            <p className="max-w-2xl text-base leading-relaxed text-vestra-textMuted md:text-xl">
+              {about}
+            </p>
+          )}
         </div>
 
         {/* Key Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-          {[
-            {
-              label: "Est. Yield",
-              value: asset.yieldRange,
-            },
-            {
-              label: "Min. Investment",
-              value: asset.minInvestment,
-            },
-            {
-              label: "Risk Level",
-              value: asset.riskLevel,
-            },
-            {
-              label: "Tax Status",
-              value: asset.taxStatus,
-            },
-          ].map((metric, i) => (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
+          {metrics.map((metric, i) => (
             <motion.div
-              key={i}
-              initial={{
-                opacity: 0,
-                y: 10,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                delay: i * 0.05,
-              }}
-              className="glass-card bg-white/5 p-5 md:p-6 rounded-2xl border-white/5"
+              key={metric.label}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: i * 0.05 }}
+              className="glass-card rounded-2xl border-white/5 bg-white/5 p-5 md:p-6"
             >
-              <p className="text-xs font-semibold uppercase tracking-wider text-vestra-textMuted mb-2">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-vestra-textMuted">
                 {metric.label}
               </p>
-              <p className="text-base md:text-lg font-semibold text-white">
-                {metric.value}
-              </p>
+              <p className="text-base font-semibold text-white md:text-lg">{metric.value}</p>
             </motion.div>
           ))}
         </div>
 
-        {/* Tenure Selection */}
-        <section className="space-y-6">
-          <h3 className="text-2xl font-semibold text-white">Select Tenure</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {asset.tenures.map((tenure) => (
-              <button
-                key={tenure.id}
-                onClick={() => setSelectedTenure(tenure.id)}
-                className={`p-5 md:p-6 rounded-2xl border text-left transition-all duration-300 ${selectedTenure === tenure.id ? "bg-vestra-accent/10 border-vestra-accent shadow-glow" : "bg-white/5 border-white/10 hover:bg-white/10"}`}
-              >
-                <div className="flex justify-between items-center mb-2">
-                  <span
-                    className={`text-lg font-semibold ${selectedTenure === tenure.id ? "text-white" : "text-vestra-textMuted"}`}
-                  >
-                    {tenure.label}
-                  </span>
-                  {selectedTenure === tenure.id && (
-                    <div className="w-2 h-2 rounded-full bg-vestra-accent" />
-                  )}
-                </div>
-                <p
-                  className={`text-sm ${selectedTenure === tenure.id ? "text-vestra-accent" : "text-vestra-textMuted"}`}
-                >
-                  Yield: {tenure.yield}
+        {/* Additional details */}
+        <section className="glass-card space-y-6 rounded-3xl border-white/5 bg-white/5 p-5 md:p-8">
+          <h3 className="text-lg font-semibold text-white">Instrument Details</h3>
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3">
+            {details.map((detail) => (
+              <div key={detail.label}>
+                <p className="text-xs font-semibold uppercase tracking-wider text-vestra-textMuted">
+                  {detail.label}
                 </p>
-              </button>
+                <p className="mt-1 truncate font-medium text-white">{detail.value}</p>
+              </div>
             ))}
           </div>
-        </section>
 
-        {/* About */}
-        <section className="glass-card bg-white/5 p-5 md:p-8 rounded-3xl border-white/5 space-y-4">
-          <div className="flex items-center gap-2 text-lg font-semibold text-black mb-2">
-            <Info className="w-5 h-5 text-black" />
-            About this Asset
+          <div>
+            <div className="flex justify-between text-xs text-vestra-textMuted">
+              <span>Subscription</span>
+              <span>{token.percentage}% filled</span>
+            </div>
+            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <div
+                style={{ width: `${Math.min(token.percentage, 100)}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-vestra-accent to-blue-400"
+              />
+            </div>
           </div>
-          <p className="text-vestra-textMuted leading-relaxed">{asset.about}</p>
         </section>
 
         {/* CTA */}
-        <div className="fixed bottom-0 left-16 md:left-64 right-0 p-4 md:p-6 bg-vestra-accent/10 backdrop-blur-xl border-t border-white/10 flex justify-center z-20">
+        <div className="fixed bottom-0 left-16 right-0 z-20 flex justify-center border-t border-white/10 bg-vestra-accent/10 p-4 backdrop-blur-xl md:left-64 md:p-6">
           <button
-            onClick={() => navigate(`/invest/${id}`)}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 bg-white text-vestra-bg px-8 md:px-12 py-3 md:py-4 rounded-full text-base md:text-lg font-semibold hover:bg-gray-200 transition-colors shadow-xl"
+            onClick={() => navigate(`/invest/${token._id}`)}
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-white px-8 py-3 text-base font-semibold text-vestra-bg shadow-xl transition-colors hover:bg-gray-200 sm:w-auto md:px-12 md:py-4 md:text-lg"
           >
             Invest Now
-            <ChevronRight className="w-5 h-5" />
+            <ChevronRight className="h-5 w-5" />
           </button>
         </div>
       </div>

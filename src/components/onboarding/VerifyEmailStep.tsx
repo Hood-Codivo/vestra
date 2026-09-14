@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { StepLabel } from "./StepLabel";
@@ -7,15 +7,21 @@ import type { OnboardingData, UpdateOnboardingData } from "./types";
 interface VerifyEmailStepProps {
   data: OnboardingData;
   updateData: UpdateOnboardingData;
-  onNext: () => void;
+  onVerify: () => void;
+  onResend: () => void;
   onChangeEmail: () => void;
+  isVerifying?: boolean;
+  isResending?: boolean;
 }
 
 export function VerifyEmailStep({
   data,
   updateData,
-  onNext,
+  onVerify,
+  onResend,
   onChangeEmail,
+  isVerifying = false,
+  isResending = false,
 }: VerifyEmailStepProps) {
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [countdown, setCountdown] = useState(60);
@@ -47,16 +53,21 @@ export function VerifyEmailStep({
     }
   };
 
+  const handleResend = () => {
+    onResend();
+    setCountdown(60);
+  };
+
   const formattedCountdown = `00:${countdown.toString().padStart(2, "0")}`;
 
   return (
     <div>
-      <StepLabel step={2} title="Verify Email" />
+      <StepLabel step={5} title="Verify Email" />
       <h2 className="mt-3 font-[Newsreader] text-3xl text-landing-ink">
-        Check your inbox
+        Check your email
       </h2>
       <p className="mt-2 text-base text-black/55">
-        We sent a secure 6-digit code to{" "}
+        We sent a verification code to{" "}
         <span className="font-medium text-landing-ink">
           {data.email || "name@example.com"}
         </span>
@@ -69,6 +80,7 @@ export function VerifyEmailStep({
             key={index}
             onChange={(e) => handleOtpChange(index, e.target.value)}
             onKeyDown={(e) => handleOtpKeyDown(index, e)}
+            placeholder="0"
             ref={(el) => {
               otpRefs.current[index] = el;
             }}
@@ -85,10 +97,12 @@ export function VerifyEmailStep({
           </span>
         ) : (
           <button
-            className="font-medium text-landing-gold hover:text-landing-goldMuted"
-            onClick={() => setCountdown(60)}
+            className="flex items-center gap-1.5 font-medium text-landing-gold hover:text-landing-goldMuted disabled:cursor-not-allowed disabled:text-black/30"
+            disabled={isResending}
+            onClick={handleResend}
             type="button"
           >
+            {isResending && <Loader2 aria-hidden="true" size={14} className="animate-spin" />}
             Resend code
           </button>
         )}
@@ -103,12 +117,21 @@ export function VerifyEmailStep({
 
       <button
         className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-landing-ink px-6 py-3.5 font-semibold text-white transition-colors duration-200 hover:bg-landing-bg disabled:cursor-not-allowed disabled:bg-black/10 disabled:text-black/40"
-        disabled={data.otp.some((d) => d === "")}
-        onClick={onNext}
+        disabled={data.otp.some((d) => d === "") || isVerifying}
+        onClick={onVerify}
         type="button"
       >
-        Continue
-        <ArrowRight aria-hidden="true" size={16} />
+        {isVerifying ? (
+          <>
+            <Loader2 aria-hidden="true" size={16} className="animate-spin" />
+            Verifying...
+          </>
+        ) : (
+          <>
+            Verify Email
+            <ArrowRight aria-hidden="true" size={16} />
+          </>
+        )}
       </button>
     </div>
   );

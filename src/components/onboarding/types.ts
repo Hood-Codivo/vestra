@@ -1,25 +1,37 @@
 export interface OnboardingData {
-  fullName: string;
+  fname: string;
+  lname: string;
   email: string;
   password: string;
   confirmPassword: string;
-  agreedToTerms: boolean;
+  riskAcknowledged: boolean | null;
+  phoneCountryCode: string;
+  phone: string;
+  dob: string;
+  sex: "male" | "female" | "";
+  homeAddress: string;
+  country: string;
+  state: string;
+  city: string;
   otp: string[];
-  bvn: string;
-  nin: string;
-  file: File | null;
 }
 
 export const initialOnboardingData: OnboardingData = {
-  fullName: "",
+  fname: "",
+  lname: "",
   email: "",
   password: "",
   confirmPassword: "",
-  agreedToTerms: false,
+  riskAcknowledged: null,
+  phoneCountryCode: "+234",
+  phone: "",
+  dob: "",
+  sex: "",
+  homeAddress: "",
+  country: "Nigeria",
+  state: "",
+  city: "",
   otp: ["", "", "", "", "", ""],
-  bvn: "",
-  nin: "",
-  file: null,
 };
 
 export type UpdateOnboardingData = (patch: Partial<OnboardingData>) => void;

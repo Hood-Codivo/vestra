@@ -1,11 +1,26 @@
 import type { ReactNode } from 'react'
 import { Sidebar } from './Sidebar'
+import { MobileBottomNav } from './MobileBottomNav'
+import { DashboardTopbar } from './dashboard/DashboardTopbar'
 import { motion } from 'framer-motion'
-export function DashboardLayout({ children }: { children: ReactNode }) {
+
+interface DashboardLayoutProps {
+  children: ReactNode
+  title?: ReactNode
+  subtitle?: ReactNode
+  topbarActions?: ReactNode
+}
+
+export function DashboardLayout({
+  children,
+  title,
+  subtitle,
+  topbarActions,
+}: DashboardLayoutProps) {
   return (
-    <div className="dashboard-shell min-h-screen bg-slate-50 text-vestra-textDark flex">
+    <div className="min-h-screen bg-vestra-cream text-vestra-textDark flex">
       <Sidebar />
-      <main className="flex-1 ml-16 md:ml-64 relative min-w-0">
+      <main className="dashboard-shell flex-1 md:ml-64 relative min-w-0">
         <motion.div
           initial={{
             opacity: 0,
@@ -19,11 +34,13 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             duration: 0.5,
             ease: 'easeOut',
           }}
-          className="px-4 py-6 sm:px-6 md:p-10 max-w-7xl mx-auto relative z-10"
+          className="px-4 py-6 pb-24 sm:px-6 md:p-10 max-w-7xl mx-auto relative z-10 space-y-8"
         >
+          <DashboardTopbar title={title} subtitle={subtitle} actions={topbarActions} />
           {children}
         </motion.div>
       </main>
+      <MobileBottomNav />
     </div>
   )
 }

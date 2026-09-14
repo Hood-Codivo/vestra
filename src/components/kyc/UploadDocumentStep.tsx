@@ -1,12 +1,12 @@
 import { ArrowRight, CheckCircle2, FileText, UploadCloud, X } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ChangeEvent, DragEvent } from "react";
-import { StepLabel } from "./StepLabel";
-import type { OnboardingData, UpdateOnboardingData } from "./types";
+import { StepLabel } from "../onboarding/StepLabel";
+import type { KycData, UpdateKycData } from "./types";
 
 interface UploadDocumentStepProps {
-  data: OnboardingData;
-  updateData: UpdateOnboardingData;
+  data: KycData;
+  updateData: UpdateKycData;
   onNext: () => void;
 }
 
@@ -56,7 +56,7 @@ export function UploadDocumentStep({
 
   return (
     <div>
-      <StepLabel step={4} title="Documents" />
+      <StepLabel step={3} total={4} title="Documents" />
       <h2 className="mt-3 font-[Newsreader] text-3xl text-landing-ink">
         Upload your document
       </h2>
@@ -154,7 +154,7 @@ export function UploadDocumentStep({
         onClick={onNext}
         type="button"
       >
-        Submit Verification
+        Continue
         <ArrowRight aria-hidden="true" size={16} />
       </button>
     </div>

@@ -16,7 +16,7 @@ export function StatsSection() {
           <div className="mt-8 h-px font-inter w-16 bg-landing-gold" />
           <p className="mt-8 max-w-lg text-lg leading-8 text-black/55">
             High-yield government assets have historically been difficult to
-            access — locked behind high minimums, complex paperwork, and opaque
+            access locked behind high minimums, complex paperwork, and opaque
             processes. Until now.
           </p>
 

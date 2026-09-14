@@ -1,0 +1,40 @@
+// Real, CBN-licensed Nigerian banks. There is no live bank-list endpoint on
+// the Vestra backend (confirmed against its OpenAPI spec - only 41 endpoints
+// total, none of them a bank directory or account-resolution service), so
+// this is bundled statically rather than fetched. Names only, matching what
+// the withdraw endpoint's `bank_name` field expects.
+export const NIGERIAN_BANKS: string[] = [
+  "Access Bank",
+  "Citibank Nigeria",
+  "Ecobank Nigeria",
+  "Fidelity Bank",
+  "First Bank of Nigeria",
+  "First City Monument Bank (FCMB)",
+  "Globus Bank",
+  "Guaranty Trust Bank (GTBank)",
+  "Heritage Bank",
+  "Keystone Bank",
+  "Parallex Bank",
+  "Polaris Bank",
+  "Premium Trust Bank",
+  "Providus Bank",
+  "Stanbic IBTC Bank",
+  "Standard Chartered Bank",
+  "Sterling Bank",
+  "SunTrust Bank",
+  "Titan Trust Bank",
+  "Union Bank of Nigeria",
+  "United Bank for Africa (UBA)",
+  "Unity Bank",
+  "Wema Bank",
+  "Zenith Bank",
+  "Carbon (Microfinance Bank)",
+  "Kuda Microfinance Bank",
+  "Mint Microfinance Bank",
+  "Moniepoint Microfinance Bank",
+  "OPay Digital Services",
+  "Palmpay",
+  "Rubies Microfinance Bank",
+  "Sparkle Microfinance Bank",
+  "VFD Microfinance Bank",
+];

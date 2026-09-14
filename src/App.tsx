@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { RequireAuth } from "./components/auth/RequireAuth";
 import { AssetTypes } from "./components/landing/AssetTypes";
 import { CTASection } from "./components/landing/CTASection";
 import { FAQSection } from "./components/landing/FAQSection";
@@ -15,13 +16,16 @@ import { AssetDetails } from "./pages/AssetDetails";
 import { Assets } from "./pages/Assets";
 import { Dashboard } from "./pages/Dashboard";
 import { EurobondHolding } from "./pages/EurobondHolding";
+import { ForgotPassword } from "./pages/ForgotPassword";
 import { InvestFlow } from "./pages/InvestFlow";
+import { Kyc } from "./pages/Kyc";
 import { Login } from "./pages/Login";
 import { Onboarding } from "./pages/Onboarding";
 import { Portfolio } from "./pages/Portfolio";
-import { Settings } from "./pages/Settings";
+import { Profile } from "./pages/Profile";
 import { Transactions } from "./pages/Transactions";
 import { VaultDetails } from "./pages/VaultDetails";
+import { Wallet } from "./pages/Wallet";
 import { Withdraw } from "./pages/Withdraw";
 
 // LandingPage component that includes all the sections of the landing page
@@ -31,7 +35,6 @@ function LandingPage() {
     <div className="flex flex-col bg-white antialiased">
       <LandingNavbar />
       <LandingHero />
-      <TrustedInfrastructure />
       <StatsSection />
       <WhyVestra />
       <HowItWorks />
@@ -50,18 +53,24 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/assets" element={<Assets />} />
-        <Route path="/assets/:id" element={<AssetDetails />} />
-        <Route path="/invest/:id" element={<InvestFlow />} />
-        <Route path="/portfolio/:id" element={<VaultDetails />} />
-        <Route path="/portfolio" element={<Portfolio />} />
-        <Route path="/transactions" element={<Transactions />} />
-        <Route path="/settings" element={<Settings />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/onboarding" element={<Onboarding />} />
-        <Route path="/eurobond-holding" element={<EurobondHolding />} />
-        <Route path="/withdraw/:id" element={<Withdraw />} />
+
+        <Route element={<RequireAuth />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/assets" element={<Assets />} />
+          <Route path="/assets/:id" element={<AssetDetails />} />
+          <Route path="/invest/:id" element={<InvestFlow />} />
+          <Route path="/portfolio/:id" element={<VaultDetails />} />
+          <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/transactions" element={<Transactions />} />
+          <Route path="/wallet" element={<Wallet />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/kyc" element={<Kyc />} />
+          <Route path="/eurobond-holding" element={<EurobondHolding />} />
+          <Route path="/withdraw/:id" element={<Withdraw />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   );

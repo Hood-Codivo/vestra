@@ -1,26 +1,25 @@
-import { ArrowRight, CheckCircle2, Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { useState } from "react";
-import { FormInput } from "./FormInput";
-import { StepLabel } from "./StepLabel";
-import type { OnboardingData, UpdateOnboardingData } from "./types";
+import { FormInput } from "../onboarding/FormInput";
+import { StepLabel } from "../onboarding/StepLabel";
+import type { KycData, UpdateKycData } from "./types";
 
-interface VerifyNinStepProps {
-  data: OnboardingData;
-  updateData: UpdateOnboardingData;
+interface VerifyBvnStepProps {
+  data: KycData;
+  updateData: UpdateKycData;
   onNext: () => void;
 }
 
-export function VerifyNinStep({
+export function VerifyBvnStep({
   data,
   updateData,
   onNext,
-}: VerifyNinStepProps) {
+}: VerifyBvnStepProps) {
   const [error, setError] = useState("");
-  const isComplete = data.nin.length === 11;
 
   const handleNext = () => {
-    if (!isComplete) {
-      setError("Please enter a valid 11-digit NIN");
+    if (data.bvn.length !== 11) {
+      setError("Please enter a valid 11-digit BVN");
       return;
     }
     setError("");
@@ -29,33 +28,24 @@ export function VerifyNinStep({
 
   return (
     <div>
-      <StepLabel step={3} title="Verify NIN" />
+      <StepLabel step={1} total={4} title="Verify BVN" />
       <h2 className="mt-3 font-[Newsreader] text-3xl text-landing-ink">
-        Verify your identity
+        Verify banking identity
       </h2>
       <p className="mt-2 text-base text-black/55">
-        Enter your National Identification Number to complete verification.
-        Processed in compliance with Nigerian financial regulations.
+        Your BVN helps us confirm who you are and protects your account. It
+        is encrypted and never shared.
       </p>
 
       <div className="mt-7 space-y-3">
         <FormInput
-          endAdornment={
-            isComplete ? (
-              <CheckCircle2
-                aria-hidden="true"
-                className="text-emerald-500"
-                size={18}
-              />
-            ) : undefined
-          }
           error={error}
           maxLength={11}
           onChange={(e) =>
-            updateData({ nin: e.target.value.replace(/\D/g, "") })
+            updateData({ bvn: e.target.value.replace(/\D/g, "") })
           }
-          placeholder="National Identification Number (NIN)"
-          value={data.nin}
+          placeholder="Bank Verification Number (BVN)"
+          value={data.bvn}
         />
         <p className="flex items-center gap-1.5 text-xs text-black/40">
           <Lock aria-hidden="true" size={12} />
@@ -64,7 +54,7 @@ export function VerifyNinStep({
 
         <button
           className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-landing-ink px-6 py-3.5 font-semibold text-white transition-colors duration-200 hover:bg-landing-bg disabled:cursor-not-allowed disabled:bg-black/10 disabled:text-black/40"
-          disabled={!isComplete}
+          disabled={data.bvn.length < 11}
           onClick={handleNext}
           type="button"
         >

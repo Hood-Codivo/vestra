@@ -1,9 +1,12 @@
 import { ArrowRight } from "lucide-react";
-import { WHATSAPP_WAITLIST_URL } from "../../data/links";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { LandingTicker } from "./LandingTicker";
 import heroImage from "../../assets/image/hero.png";
 
 export function LandingHero() {
+  const { isAuthenticated } = useAuth();
+
   return (
     <section className="relative flex min-h-screen flex-col overflow-hidden bg-landing-bg">
       <img
@@ -43,27 +46,27 @@ export function LandingHero() {
               income opportunities.
             </p>
             <div className="mt-9 flex flex-wrap items-center gap-4">
-              <a
+              <Link
                 className="inline-flex min-h-14 items-center gap-3 rounded-lg bg-[#0A3D35] px-6 font-semibold text-[#FFFFFF] transition-colors duration-200 hover:bg-white"
-                href={WHATSAPP_WAITLIST_URL}
+                to={isAuthenticated ? "/dashboard" : "/onboarding"}
               >
                 Start Investing
                 <ArrowRight aria-hidden="true" size={18} strokeWidth={2.2} />
-              </a>
-              <a
+              </Link>
+              <Link
                 className="inline-flex min-h-14 items-center rounded-lg border border-white/25 px-6 font-semibold text-[#FFFFFF] transition-colors duration-200 hover:bg-white/10"
-                href="#assets"
+                to={isAuthenticated ? "/assets" : "/login"}
               >
                 Explore Assets
-              </a>
+              </Link>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="relative z-10">
+      {/* <div className="relative z-10">
         <LandingTicker />
-      </div>
+      </div> */}
     </section>
   );
 }

@@ -1,5 +1,7 @@
-import { ArrowRight } from "lucide-react";
-import { WHATSAPP_WAITLIST_URL } from "../../data/links";
+import { ArrowRight, LogOut } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+
 import { LogoMark } from "./LogoMark";
 
 const navItems = [
@@ -11,6 +13,14 @@ const navItems = [
 ];
 
 export function LandingNavbar() {
+  const { isAuthenticated, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/");
+  }
+
   return (
     <div className="fixed inset-x-0 top-6 z-30 flex justify-center px-4">
       <nav className="flex w-full max-w-4xl items-center justify-between gap-6 rounded-2xl border border-white/10 bg-landing-bg/80 py-2 pl-4 pr-2 shadow-lg shadow-black/20 backdrop-blur-xl">
@@ -36,19 +46,30 @@ export function LandingNavbar() {
         </div>
 
         <div className="flex items-center gap-4">
-          <a
+          <Link
             className="hidden text-sm font-medium text-white/80 transition-colors duration-200 hover:text-white sm:inline-flex"
-            href={WHATSAPP_WAITLIST_URL}
+            to={isAuthenticated ? "/dashboard" : "/login"}
           >
-            Log in
-          </a>
-          <a
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-landing-gold px-4 text-sm font-semibold text-landing-bg transition-colors duration-200 hover:bg-landing-goldMuted"
-            href={WHATSAPP_WAITLIST_URL}
-          >
-            Get Started
-            <ArrowRight aria-hidden="true" size={14} strokeWidth={2.4} />
-          </a>
+            {isAuthenticated ? "Dashboard" : "Log in"}
+          </Link>
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-landing-gold px-4 text-sm font-semibold text-landing-bg transition-colors duration-200 hover:bg-landing-goldMuted"
+            >
+              Log out
+              <LogOut aria-hidden="true" size={14} strokeWidth={2.4} />
+            </button>
+          ) : (
+            <a
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-landing-gold px-4 text-sm font-semibold text-landing-bg transition-colors duration-200 hover:bg-landing-goldMuted"
+              href="/signup"
+            >
+              Get Started
+              <ArrowRight aria-hidden="true" size={14} strokeWidth={2.4} />
+            </a>
+          )}
         </div>
       </nav>
     </div>

@@ -37,11 +37,8 @@ export function LandingFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-8 text-sm text-white/40 md:flex-row md:items-center md:justify-between">
-          <p>
-            © {new Date().getFullYear()} Vestra Financial Technologies. All
-            rights reserved.
-          </p>
-          <p>SEC Regulated · NDIC Insured</p>
+          <p>© {new Date().getFullYear()} Vestra All rights reserved.</p>
+          {/* <p>SEC Regulated · NDIC Insured</p> */}
         </div>
       </div>
     </footer>

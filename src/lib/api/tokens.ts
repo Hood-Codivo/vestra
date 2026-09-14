@@ -1,0 +1,112 @@
+import { apiGet, apiPost } from "../http";
+
+export interface TokenAsset {
+  name: string;
+  image: string;
+  about?: string;
+  industry?: string;
+  country?: string;
+  city?: string;
+  state?: string;
+  [key: string]: unknown;
+}
+
+export interface GetEquityToken {
+  _id: string;
+  reference: number;
+  name: string;
+  symbol: string;
+  image: string;
+  investment_type: string;
+  investment_category: string;
+  payout_frequency: string;
+  interest: number;
+  final_rate?: number;
+  tenor: number;
+  risk: string;
+  currency: string;
+  country: string;
+  custodian?: string;
+  rating?: string;
+  price: { buy: number; sell: number; exchange: number };
+  buy_fee?: number;
+  min_trade: { buy: number; sell: number };
+  max_trade: { buy: number; sell: number };
+  raise_amount: number;
+  percentage: number;
+  maturity: string;
+  offering_status: string;
+  closed: boolean;
+  cancelled: boolean;
+  exited: boolean;
+  offer_opens_at?: string;
+  offer_closes_at?: string;
+  asset: TokenAsset;
+  [key: string]: unknown;
+}
+
+export interface GetEquityTokensResult {
+  page: number;
+  pages: number;
+  count: number;
+  total: number;
+  tokens: GetEquityToken[];
+}
+
+export interface GetEquityTokensResponse {
+  success: boolean;
+  message: string;
+  data: {
+    status: string;
+    message: string;
+    data: GetEquityTokensResult;
+  };
+}
+
+export function getTokens(page = 1) {
+  return apiGet<GetEquityTokensResponse>(`/getequity/tokens?page=${page}`);
+}
+
+export interface BuyTokenPayload {
+  amount: number;
+  currency: string;
+}
+
+export interface BuyTokenResponse {
+  success: boolean;
+  message: string;
+  data: {
+    status: string;
+    message: string;
+    data: null;
+  };
+}
+
+export function buyToken(memberId: string, tokenId: string, payload: BuyTokenPayload) {
+  return apiPost<BuyTokenResponse>(
+    `/getequity/members/token/buy/${memberId}/${tokenId}`,
+    payload,
+  );
+}
+
+export interface SellTokenPayload {
+  amount: number;
+  currency: string;
+}
+
+export interface SellTokenResponse {
+  success: boolean;
+  message: string;
+  data: {
+    status: string;
+    message: string;
+    data: null;
+  };
+}
+
+export function sellToken(memberId: string, tokenId: string, payload: SellTokenPayload) {
+  return apiPost<SellTokenResponse>(
+    `/getequity/members/token/sell/${memberId}/${tokenId}`,
+    payload,
+  );
+}

@@ -1,108 +1,121 @@
+import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { AllocationDonut } from '../components/dashboard/AllocationDonut'
+import { dashboardMetricsList } from '../components/dashboard/dashboardStats'
+import { recentActivity } from '../components/dashboard/dashboardMetrics'
+import { PerformanceChart } from '../components/dashboard/PerformanceChart'
+import { QuickActions } from '../components/dashboard/QuickActions'
+import { RecentTransactionsCard } from '../components/dashboard/RecentTransactionsCard'
+import { SummaryStatCard } from '../components/dashboard/SummaryStatCard'
+import { UpcomingMaturitiesCard } from '../components/dashboard/UpcomingMaturitiesCard'
 import { DashboardLayout } from '../components/DashboardLayout'
-import { StatCard } from '../components/StatCard'
-import { VaultCard } from '../components/VaultCard'
-import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
-const mockVaults = [
-  {
-    id: 'v1',
-    assetName: 'Nigerian Treasury Bills',
-    amount: 'NGN 2.4M',
-    yieldRate: '14.5%',
-    status: 'Frozen' as const,
-    progress: 45,
-    daysLeft: 182,
-  },
-  {
-    id: 'v2',
-    assetName: 'FGN Savings Bond',
-    amount: 'NGN 5.0M',
-    yieldRate: '16.2%',
-    status: 'Active' as const,
-    progress: 15,
-    daysLeft: 730,
-  },
-]
-// const suggestedAssets = [
-//   {
-//     id: 'ntb',
-//     name: 'Nigerian Treasury Bills',
-//     description:
-//       'Short-term discount instruments issued by the CBN with guaranteed returns.',
-//     yieldRange: '10.5% - 16.0%',
-//     duration: '364 Days',
-//   },
-// ]
+import { useAuth } from '../context/AuthContext'
+import { useMemberBalance } from '../hooks/useMemberBalance'
+import { useOrders } from '../hooks/useOrders'
+import { useTransactions } from '../hooks/useTransactions'
+import { ApiError } from '../lib/http'
+
+function getGreeting() {
+  const hour = new Date().getHours()
+  if (hour < 12) return 'Good Morning'
+  if (hour < 18) return 'Good Afternoon'
+  return 'Good Evening'
+}
+
 export function Dashboard() {
+  const { user } = useAuth()
+  const memberId = user?.getEquityMemberId
+
+  const balanceQuery = useMemberBalance(memberId)
+  const ordersQuery = useOrders(memberId, 1)
+  const transactionsQuery = useTransactions()
+
+  const today = new Date().toLocaleDateString('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  })
+
+  const isLoading = balanceQuery.isLoading || ordersQuery.isLoading || transactionsQuery.isLoading
+  const isError = balanceQuery.isError || ordersQuery.isError || transactionsQuery.isError
+  const error = balanceQuery.error ?? ordersQuery.error ?? transactionsQuery.error
+
+  const orders = ordersQuery.data?.data.data.orders ?? []
+  const transactions = transactionsQuery.data?.data ?? []
+  const walletBalance = balanceQuery.data?.data.data.GNGN ?? 0
+
+  const stats = dashboardMetricsList(orders, walletBalance)
+  const activity = recentActivity(orders, transactions)
+
   return (
-    <DashboardLayout>
-      <div className="space-y-10 md:space-y-16 pb-12">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-end gap-6">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 tracking-tight">
-              Portfolio Overview
-            </h1>
-            <p className="text-vestra-textMuted text-base md:text-lg">
-              Welcome back. Your sovereign assets are performing well.
+    <DashboardLayout
+      title={`${getGreeting()}${user ? `, ${user.firstName}` : ''}.`}
+      subtitle={today}
+    >
+      <div className="space-y-8 pb-12">
+        {!memberId ? (
+          <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
+            <p className="text-sm text-vestra-textDarkMuted">
+              We couldn&apos;t find your investor profile yet.
             </p>
           </div>
-          <div className="sm:text-right">
-            <p className="text-sm text-vestra-textMuted mb-1">
-              Total Portfolio Value
+        ) : isError ? (
+          <div className="rounded-2xl border border-red-100 bg-red-50 p-8 text-center">
+            <AlertTriangle className="mx-auto h-8 w-8 text-red-400" />
+            <p className="mt-3 text-sm text-red-600">
+              {error instanceof ApiError ? error.message : "We couldn't load your dashboard."}
             </p>
-            <p className="text-2xl md:text-3xl font-bold text-gradient">
-              NGN 7.4M
-            </p>
-          </div>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <StatCard label="Total Invested" value="NGN 7.4M" />
-          <StatCard
-            label="Total Yield Earned"
-            value="NGN 345K"
-            trend="+4.2%"
-            trendUp={true}
-          />
-          <StatCard label="Active Investments" value="2" />
-        </div>
-
-        {/* Active Investments */}
-        <section>
-          <div className="flex items-center justify-between gap-4 mb-8">
-            <h2 className="text-xl md:text-2xl font-semibold text-white">
-              Active Investments
-            </h2>
-            <Link
-              to="/portfolio"
-              className="text-sm font-medium text-vestra-accent hover:text-vestra-accentHover transition-colors"
+            <button
+              type="button"
+              onClick={() => {
+                balanceQuery.refetch()
+                ordersQuery.refetch()
+                transactionsQuery.refetch()
+              }}
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-vestra-sidebar px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep"
             >
-              View All
-            </Link>
+              <RefreshCw className="h-4 w-4" />
+              Try again
+            </button>
           </div>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {mockVaults.map((vault, i) => (
-              <motion.div
-                key={vault.id}
-                initial={{
-                  opacity: 0,
-                  y: 20,
-                }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                }}
-                transition={{
-                  delay: i * 0.1,
-                }}
-              >
-                <VaultCard {...vault} />
-              </motion.div>
-            ))}
+        ) : isLoading ? (
+          <div className="space-y-8">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-24 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+              ))}
+            </div>
+            <div className="h-20 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <div className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white lg:col-span-2" />
+              <div className="h-72 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            </div>
           </div>
-        </section>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {stats.map((stat, i) => (
+                <SummaryStatCard key={stat.id} stat={stat} index={i} />
+              ))}
+            </div>
+
+            <QuickActions />
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <PerformanceChart orders={orders} walletBalance={walletBalance} />
+              </div>
+              <AllocationDonut orders={orders} />
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+              <div className="lg:col-span-2">
+                <RecentTransactionsCard items={activity} />
+              </div>
+              <UpcomingMaturitiesCard orders={orders} />
+            </div>
+          </>
+        )}
       </div>
     </DashboardLayout>
   )

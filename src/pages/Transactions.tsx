@@ -1,252 +1,181 @@
-import { useState } from 'react'
-import { DashboardLayout } from '../components/DashboardLayout'
-import { motion, AnimatePresence } from 'framer-motion'
+import { AlertTriangle, Download, FileDown, RefreshCw } from "lucide-react";
+import { useMemo, useState } from "react";
+import { DashboardLayout } from "../components/DashboardLayout";
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
-  Layers,
-  Download,
-  Filter,
-} from 'lucide-react'
-type FilterType = 'all' | 'deposit' | 'investment' | 'payout'
-const filters: {
-  id: FilterType
-  label: string
-}[] = [
-  {
-    id: 'all',
-    label: 'All',
-  },
-  {
-    id: 'deposit',
-    label: 'Deposit',
-  },
-  {
-    id: 'investment',
-    label: 'Investment Creation',
-  },
-  {
-    id: 'payout',
-    label: 'Maturity Payout',
-  },
-]
-const transactions = [
-  {
-    id: 1,
-    type: 'deposit' as FilterType,
-    title: 'NGN Deposit',
-    date: 'Today, 10:24 AM',
-    source: 'Bank Transfer',
-    amount: '+NGN 5,000,000.00',
-    isCredit: true,
-    status: 'Completed',
-  },
-  {
-    id: 2,
-    type: 'investment' as FilterType,
-    title: 'Created 182-Day Investment',
-    date: 'Yesterday, 14:30 PM',
-    source: 'vTBILL-8492',
-    amount: '-NGN 2,400,000.00',
-    isCredit: false,
-    status: 'Completed',
-  },
-  {
-    id: 3,
-    type: 'deposit' as FilterType,
-    title: 'NGN Deposit',
-    date: 'Yesterday, 14:15 PM',
-    source: 'Bank Transfer',
-    amount: '+NGN 2,400,000.00',
-    isCredit: true,
-    status: 'Completed',
-  },
-  {
-    id: 4,
-    type: 'payout' as FilterType,
-    title: 'Investment Matured',
-    date: 'Oct 12, 2025',
-    source: 'vTBILL-1102',
-    amount: '+NGN 1,150,000.00',
-    isCredit: true,
-    status: 'Completed',
-  },
-  {
-    id: 5,
-    type: 'investment' as FilterType,
-    title: 'Created 91-Day Investment',
-    date: 'Jul 12, 2025',
-    source: 'vTBILL-1102',
-    amount: '-NGN 1,000,000.00',
-    isCredit: false,
-    status: 'Completed',
-  },
-  {
-    id: 6,
-    type: 'deposit' as FilterType,
-    title: 'USD Deposit',
-    date: 'Jan 15, 2025',
-    source: 'Wire Transfer',
-    amount: '+$5,000.00',
-    isCredit: true,
-    status: 'Completed',
-  },
-  {
-    id: 7,
-    type: 'investment' as FilterType,
-    title: 'Created Eurobond Position',
-    date: 'Jan 15, 2025',
-    source: 'EUROBOND-0001',
-    amount: '-$5,000.00',
-    isCredit: false,
-    status: 'Completed',
-  },
-  {
-    id: 8,
-    type: 'payout' as FilterType,
-    title: 'Eurobond Coupon Payment',
-    date: 'Jul 15, 2025',
-    source: 'EUROBOND-0001',
-    amount: '+$250.00',
-    isCredit: true,
-    status: 'Completed',
-  },
-]
-function getIcon(type: FilterType, isCredit: boolean) {
-  if (type === 'investment') return Layers
-  if (isCredit) return ArrowDownLeft
-  return ArrowUpRight
+  TransactionFilters,
+  type DateFilter,
+  type TypeFilter,
+} from "../components/transactions/TransactionFilters";
+import { TransactionList } from "../components/transactions/TransactionList";
+import {
+  formatTransactionAmount,
+  isUnitBased,
+  transactionLabel,
+} from "../components/transactions/transactionFormat";
+import { useTransactions } from "../hooks/useTransactions";
+import type { GetEquityTransaction } from "../lib/api/transactions";
+import { ApiError } from "../lib/http";
+
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
+const dateFilterDays: Partial<Record<DateFilter, number>> = {
+  "7d": 7,
+  "30d": 30,
+  "90d": 90,
+};
+
+function downloadCsv(rows: GetEquityTransaction[]) {
+  const header = [
+    "Transaction ID",
+    "Description",
+    "Type",
+    "Date",
+    "Reference",
+    "Amount",
+    "Status",
+  ];
+  const lines = rows.map((tx) => {
+    const amount = isUnitBased(tx)
+      ? `${tx.amount} units`
+      : formatTransactionAmount(tx.amount, tx.currency);
+    return [
+      tx._id,
+      transactionLabel(tx.type),
+      tx.type,
+      tx.createdAt,
+      tx.reference,
+      amount,
+      tx.status,
+    ]
+      .map((value) => `"${String(value).replace(/"/g, '""')}"`)
+      .join(",");
+  });
+  const csv = [header.join(","), ...lines].join("\n");
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `vestra-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
 }
-function getIconColors(type: FilterType) {
-  if (type === 'investment') return 'bg-vestra-accent/20 text-vestra-accent'
-  if (type === 'payout') return 'bg-green-500/20 text-green-400'
-  return 'bg-blue-500/20 text-blue-400'
-}
+
 export function Transactions() {
-  const [activeFilter, setActiveFilter] = useState<FilterType>('all')
-  const filtered =
-    activeFilter === 'all'
-      ? transactions
-      : transactions.filter((t) => t.type === activeFilter)
+  const [activeType, setActiveType] = useState<TypeFilter>("all");
+  const [dateFilter, setDateFilter] = useState<DateFilter>("all");
+  const [search, setSearch] = useState("");
+
+  const { data, isLoading, isError, error, refetch } = useTransactions();
+  const transactions = data?.data ?? [];
+
+  const today = new Date().toLocaleDateString("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  const filtered = useMemo(() => {
+    const now = Date.now();
+    return transactions.filter((tx) => {
+      const matchesType = activeType === "all" || tx.type === activeType;
+      const title = transactionLabel(tx.type);
+      const matchesSearch = title
+        .toLowerCase()
+        .includes(search.trim().toLowerCase());
+
+      let matchesDate = true;
+      if (dateFilter === "year") {
+        matchesDate =
+          new Date(tx.createdAt).getFullYear() === new Date().getFullYear();
+      } else {
+        const days = dateFilterDays[dateFilter];
+        if (days) {
+          const diff = (now - new Date(tx.createdAt).getTime()) / MS_PER_DAY;
+          matchesDate = diff >= 0 && diff <= days;
+        }
+      }
+
+      return matchesType && matchesSearch && matchesDate;
+    });
+  }, [transactions, activeType, search, dateFilter]);
+
   return (
-    <DashboardLayout>
-      <div className="space-y-8 md:space-y-10 pb-12">
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-5">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2 tracking-tight">
-              Transactions
-            </h1>
-            <p className="text-vestra-textMuted text-base md:text-lg">
-              History of your deposits, yields, and withdrawals.
-            </p>
-          </div>
-          <button className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-medium text-white transition-colors sm:self-start">
-            <Download className="w-4 h-4" />
-            Export CSV
+    <DashboardLayout
+      title="Transaction History"
+      subtitle={today}
+      topbarActions={
+        <>
+          <button
+            type="button"
+            onClick={() => downloadCsv(filtered)}
+            disabled={filtered.length === 0}
+            aria-label="Export CSV"
+            className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-2.5 font-inter text-sm font-medium text-vestra-textDark transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
+          >
+            <Download className="h-4 w-4 shrink-0" />
+            <span className="hidden whitespace-nowrap sm:inline">
+              Export CSV
+            </span>
           </button>
-        </div>
-
-        {/* Filters */}
-        <div className="glass-card rounded-2xl p-4 md:p-6 bg-vestra-surface">
-          <div className="flex items-center gap-3 flex-wrap">
-            <Filter className="w-4 h-4 text-vestra-textMuted" />
-            <span className="text-sm text-vestra-textMuted mr-1">Filter:</span>
-            {filters.map((filter) => (
-              <button
-                key={filter.id}
-                onClick={() => setActiveFilter(filter.id)}
-                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all duration-300 ${activeFilter === filter.id ? 'bg-white text-vestra-bg' : 'bg-white/5 text-vestra-textMuted hover:bg-white/10 hover:text-white border border-white/10'}`}
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Transaction List */}
-        <div className="glass-card rounded-2xl bg-vestra-surface overflow-hidden">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeFilter}
-              initial={{
-                opacity: 0,
-              }}
-              animate={{
-                opacity: 1,
-              }}
-              exit={{
-                opacity: 0,
-              }}
-              transition={{
-                duration: 0.15,
-              }}
+          <button
+            type="button"
+            aria-label="Download PDF"
+            className="flex items-center gap-2 rounded-xl bg-vestra-sidebar p-2.5 font-inter text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep sm:px-4"
+          >
+            <FileDown className="h-4 w-4 shrink-0" />
+            <span className="hidden whitespace-nowrap sm:inline">
+              Download PDF
+            </span>
+          </button>
+        </>
+      }
+    >
+      <div className="space-y-6 pb-16">
+        {isError ? (
+          <div className="rounded-2xl border border-red-100 bg-red-50 p-8 text-center">
+            <AlertTriangle className="mx-auto h-8 w-8 text-red-400" />
+            <p className="mt-3 text-sm text-red-600">
+              {error instanceof ApiError
+                ? error.message
+                : "We couldn't load your transactions."}
+            </p>
+            <button
+              type="button"
+              onClick={() => refetch()}
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-vestra-sidebar px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep"
             >
-              {filtered.length > 0 ? (
-                <div className="divide-y divide-white/5">
-                  {filtered.map((tx, i) => {
-                    const Icon = getIcon(tx.type, tx.isCredit)
-                    const iconColors = getIconColors(tx.type)
-                    return (
-                      <motion.div
-                        key={tx.id}
-                        initial={{
-                          opacity: 0,
-                          y: 10,
-                        }}
-                        animate={{
-                          opacity: 1,
-                          y: 0,
-                        }}
-                        transition={{
-                          delay: i * 0.03,
-                        }}
-                        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-4 md:px-6 py-5 hover:bg-white/5 transition-colors"
-                      >
-                        <div className="flex items-center gap-4 w-full min-w-0">
-                          <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center ${iconColors}`}
-                          >
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-medium text-white">{tx.title}</p>
-                            <p className="text-sm text-vestra-textMuted break-words">
-                              {tx.date} <span className="mx-1.5">•</span>{' '}
-                              <span className="font-mono text-xs">
-                                {tx.source}
-                              </span>
-                            </p>
-                          </div>
-                        </div>
-                        <div className="w-full sm:w-auto sm:text-right">
-                          <p
-                            className={`font-semibold ${tx.isCredit ? 'text-green-400' : 'text-white'}`}
-                          >
-                            {tx.amount}
-                          </p>
-                          <div className="flex items-center gap-1.5 justify-end mt-1">
-                            <div className="w-1.5 h-1.5 rounded-full bg-green-400" />
-                            <span className="text-xs text-vestra-textMuted">
-                              {tx.status}
-                            </span>
-                          </div>
-                        </div>
-                      </motion.div>
-                    )
-                  })}
-                </div>
-              ) : (
-                <div className="py-16 text-center">
-                  <p className="text-vestra-textMuted">
-                    No transactions found for this filter.
-                  </p>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+              <RefreshCw className="h-4 w-4" />
+              Try again
+            </button>
+          </div>
+        ) : isLoading ? (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-24 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                />
+              ))}
+            </div>
+            <div className="h-96 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+          </div>
+        ) : (
+          <>
+            <TransactionFilters
+              activeType={activeType}
+              onTypeChange={setActiveType}
+              dateFilter={dateFilter}
+              onDateFilterChange={setDateFilter}
+              search={search}
+              onSearchChange={setSearch}
+              resultCount={filtered.length}
+            />
+
+            <TransactionList transactions={filtered} />
+          </>
+        )}
       </div>
     </DashboardLayout>
-  )
+  );
 }

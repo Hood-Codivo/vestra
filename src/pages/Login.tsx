@@ -1,32 +1,50 @@
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { GoogleIcon } from "../components/auth/GoogleIcon";
+import { useAuth } from "../context/AuthContext";
+import { useSignin } from "../hooks/useSignin";
+import { ApiError } from "../lib/http";
+import { signinSchema } from "../lib/schemas/auth";
 
 export function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
+  const signinMutation = useSignin();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
-      setError("Please enter both email and password");
+
+    const result = signinSchema.safeParse({ email, password });
+    if (!result.success) {
+      setError(result.error.issues[0]?.message ?? "Please check your details and try again.");
       return;
     }
     setError("");
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      navigate("/dashboard");
-    }, 1200);
+
+    signinMutation.mutate(result.data, {
+      onSuccess: (response) => {
+        login(response.data.token, response.data.user);
+        toast.success(`Welcome back, ${response.data.user.firstName}.`);
+        navigate("/dashboard");
+      },
+      onError: (err) => {
+        const message =
+          err instanceof ApiError ? err.message : "We couldn't sign you in. Please try again.";
+        setError(message);
+        toast.error(message);
+      },
+    });
   };
 
+  const isLoading = signinMutation.isPending;
   const canSubmit = Boolean(email && password) && !isLoading;
 
   return (
@@ -97,6 +115,7 @@ export function Login() {
             </label>
             <button
               className="text-sm font-medium text-landing-gold transition-colors duration-200 hover:text-landing-goldMuted"
+              onClick={() => navigate("/forgot-password")}
               type="button"
             >
               Forgot password?
