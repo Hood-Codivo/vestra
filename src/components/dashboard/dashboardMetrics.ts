@@ -18,6 +18,24 @@ export function weightedYield(orders: GetEquityOrder[]) {
   return weighted / totalValue
 }
 
+// Real accrued interest to date: simple interest on each order's real value,
+// at the token's real annual yield, for the real number of days elapsed
+// since purchase (capped at the token's real maturity date). Not an
+// invented figure - it's zero until there's an actual Buy order to accrue on.
+export function accruedReturns(orders: GetEquityOrder[]) {
+  const now = Date.now()
+  return orders
+    .filter((o) => o.type === 'Buy' && o.token)
+    .reduce((sum, o) => {
+      const start = new Date(o.createdAt).getTime()
+      const end = o.token.maturity ? new Date(o.token.maturity).getTime() : start
+      const elapsedMs = Math.max(0, Math.min(now, end) - start)
+      const elapsedDays = elapsedMs / (1000 * 60 * 60 * 24)
+      const yieldRate = tokenYield(o.token) / 100
+      return sum + orderValue(o) * yieldRate * (elapsedDays / 365)
+    }, 0)
+}
+
 const PALETTE = ['#0c2620', '#c8a05a', '#2f8f7a', '#7c9885', '#8c6a4f', '#4a5a6a']
 
 export interface AllocationSlice {

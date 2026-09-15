@@ -2,6 +2,7 @@ import type { GetEquityOrder } from "../../lib/api/orders";
 import { formatMoneyFull } from "../opportunities/tokenFormat";
 import type { SummaryStat } from "./SummaryStatCard";
 import {
+  accruedReturns,
   cumulativeInvestedSeries,
   netInvested,
   weightedYield,
@@ -38,7 +39,7 @@ export function dashboardMetricsList(
     {
       id: "total-returns",
       label: "Total Returns",
-      value: formatMoneyFull(0, currency),
+      value: formatMoneyFull(accruedReturns(orders), currency),
     },
     {
       id: "annual-yield",
