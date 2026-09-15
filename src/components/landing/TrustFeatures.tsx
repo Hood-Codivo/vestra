@@ -17,7 +17,7 @@ export function TrustFeatures() {
             </h2>
           </div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-black/40">
-            SEC Regulated · NDIC Insured
+            Vestra
           </p>
         </div>
 

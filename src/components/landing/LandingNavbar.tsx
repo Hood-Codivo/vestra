@@ -44,8 +44,7 @@ export function LandingNavbar() {
             </a>
           ))}
         </div>
-
-        {/* <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4">
           <Link
             className="hidden text-sm font-medium text-white/80 transition-colors duration-200 hover:text-white sm:inline-flex"
             to={isAuthenticated ? "/dashboard" : "/login"}
@@ -62,15 +61,15 @@ export function LandingNavbar() {
               <LogOut aria-hidden="true" size={14} strokeWidth={2.4} />
             </button>
           ) : (
-            <a
+            <Link
               className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-landing-gold px-4 text-sm font-semibold text-landing-bg transition-colors duration-200 hover:bg-landing-goldMuted"
-              href="/signup"
+              to="/onboarding"
             >
               Get Started
               <ArrowRight aria-hidden="true" size={14} strokeWidth={2.4} />
-            </a>
+            </Link>
           )}
-        </div> */}
+        </div>
       </nav>
     </div>
   );

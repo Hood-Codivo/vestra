@@ -49,7 +49,7 @@ export function AuthLayout({ heading, subtitle, children }: AuthLayoutProps) {
 
         <div className="relative z-10 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-white/50">
           <span className="h-1 w-1 shrink-0 rounded-full bg-white/50" />
-          SEC Regulated · NDIC Insured
+          Vestra
         </div>
       </div>
 

@@ -45,7 +45,7 @@ export function LandingHero() {
               <br />
               income opportunities.
             </p>
-            {/* <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
                 className="inline-flex min-h-14 items-center gap-3 rounded-lg bg-[#0A3D35] px-6 font-semibold text-[#FFFFFF] transition-colors duration-200 hover:bg-white"
                 to={isAuthenticated ? "/dashboard" : "/onboarding"}
@@ -59,7 +59,7 @@ export function LandingHero() {
               >
                 Explore Assets
               </Link>
-            </div> */}
+            </div>
           </div>
         </div>
       </div>
