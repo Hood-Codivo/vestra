@@ -51,28 +51,20 @@ export function Onboarding() {
     const result = signupSchema.safeParse(mapToSignupPayload(data));
 
     if (!result.success) {
-      toast.error(result.error.issues[0]?.message ?? "Please check your details and try again.");
+      toast.error(
+        result.error.issues[0]?.message ??
+          "Please check your details and try again.",
+      );
       return;
     }
 
-    let cameOnline = false;
-    const wakingUpTimer = setTimeout(() => {
-      if (!cameOnline) {
-        toast.info("Hang tight — this may take a moment while we wake up the server.");
-      }
-    }, 4000);
-
     signupMutation.mutate(result.data, {
       onSuccess: (response) => {
-        cameOnline = true;
-        clearTimeout(wakingUpTimer);
         if (response.data?._id) setUserId(response.data._id);
         toast.success("Account created! Verify your email to continue.");
         next();
       },
       onError: (error) => {
-        cameOnline = true;
-        clearTimeout(wakingUpTimer);
         const message =
           error instanceof ApiError
             ? error.message
@@ -92,7 +84,9 @@ export function Onboarding() {
         },
         onError: (error) => {
           const message =
-            error instanceof ApiError ? error.message : "We couldn't verify that code. Please try again.";
+            error instanceof ApiError
+              ? error.message
+              : "We couldn't verify that code. Please try again.";
           toast.error(message);
         },
       },
@@ -108,10 +102,13 @@ export function Onboarding() {
     resendOtpMutation.mutate(
       { userId, payload: { email: data.email } },
       {
-        onSuccess: () => toast.success("A new verification code is on its way."),
+        onSuccess: () =>
+          toast.success("A new verification code is on its way."),
         onError: (error) => {
           const message =
-            error instanceof ApiError ? error.message : "We couldn't resend the code. Please try again.";
+            error instanceof ApiError
+              ? error.message
+              : "We couldn't resend the code. Please try again.";
           toast.error(message);
         },
       },

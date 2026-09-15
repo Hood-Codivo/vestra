@@ -12,7 +12,7 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ heading, subtitle, children }: AuthLayoutProps) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-screen lg:h-screen lg:grid-cols-2 lg:overflow-hidden">
       <div className="relative hidden flex-col justify-between overflow-hidden bg-landing-bg px-10 py-10 text-white lg:flex xl:px-16 xl:py-12">
         <img
           alt=""
@@ -46,23 +46,15 @@ export function AuthLayout({ heading, subtitle, children }: AuthLayoutProps) {
             {subtitle}
           </p>
         </div>
-
-        <div className="relative z-10 flex items-center gap-2 text-xs text-white/50">
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-emerald-400"
-          />
-          SEC Regulated · NDIC Insured
-        </div>
       </div>
 
-      <div className="flex flex-col justify-between bg-landing-cream px-6 py-10">
+      <div className="flex flex-col justify-between bg-landing-cream px-6 py-10 lg:overflow-y-auto">
         <div className="flex flex-1 items-center justify-center py-10">
           {children}
         </div>
 
         <div className="flex flex-col gap-2 text-xs text-black/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Vestra Financial Technologies.</p>
+          <p>© {new Date().getFullYear()} Vestra</p>
           <div className="flex gap-5">
             <a className="hover:text-landing-ink" href="#">
               Privacy

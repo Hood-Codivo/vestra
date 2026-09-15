@@ -15,7 +15,6 @@ import { WhyVestra } from "./components/landing/WhyVestra";
 import { AssetDetails } from "./pages/AssetDetails";
 import { Assets } from "./pages/Assets";
 import { Dashboard } from "./pages/Dashboard";
-import { EurobondHolding } from "./pages/EurobondHolding";
 import { ForgotPassword } from "./pages/ForgotPassword";
 import { InvestFlow } from "./pages/InvestFlow";
 import { Kyc } from "./pages/Kyc";
@@ -24,9 +23,7 @@ import { Onboarding } from "./pages/Onboarding";
 import { Portfolio } from "./pages/Portfolio";
 import { Profile } from "./pages/Profile";
 import { Transactions } from "./pages/Transactions";
-import { VaultDetails } from "./pages/VaultDetails";
 import { Wallet } from "./pages/Wallet";
-import { Withdraw } from "./pages/Withdraw";
 
 // LandingPage component that includes all the sections of the landing page
 
@@ -62,14 +59,11 @@ export default function App() {
           <Route path="/assets" element={<Assets />} />
           <Route path="/assets/:id" element={<AssetDetails />} />
           <Route path="/invest/:id" element={<InvestFlow />} />
-          <Route path="/portfolio/:id" element={<VaultDetails />} />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/kyc" element={<Kyc />} />
-          <Route path="/eurobond-holding" element={<EurobondHolding />} />
-          <Route path="/withdraw/:id" element={<Withdraw />} />
         </Route>
       </Routes>
     </BrowserRouter>

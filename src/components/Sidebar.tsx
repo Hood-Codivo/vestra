@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
-import Logo from "../assets/logo.png";
+import Logo from "../assets/white transparent horizontal 1.png";
 import {
   LayoutGrid,
   Layers,
