@@ -31,7 +31,7 @@ export function LandingHero() {
         }}
       />
 
-      {/* <div className="relative z-10 flex flex-1 items-center px-6 pb-16 pt-28 md:px-14 lg:pt-24">
+      <div className="relative z-10 flex flex-1 items-center px-6 pb-16 pt-28 md:px-14 lg:pt-24">
         <div className="mx-auto w-full max-w-[90rem]">
           <div className="max-w-2xl">
             <h1 className="font-[Newsreader] text-6xl leading-[1.05] text-white md:text-5xl lg:text-[5.25rem]">
@@ -45,7 +45,7 @@ export function LandingHero() {
               <br />
               income opportunities.
             </p>
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            {/* <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
                 className="inline-flex min-h-14 items-center gap-3 rounded-lg bg-[#0A3D35] px-6 font-semibold text-[#FFFFFF] transition-colors duration-200 hover:bg-white"
                 to={isAuthenticated ? "/dashboard" : "/onboarding"}
@@ -59,10 +59,10 @@ export function LandingHero() {
               >
                 Explore Assets
               </Link>
-            </div>
+            </div> */}
           </div>
         </div>
-      </div> */}
+      </div>
 
       {/* <div className="relative z-10">
         <LandingTicker />
