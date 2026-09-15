@@ -15,6 +15,13 @@ export function isCreditMovement(tx: GetEquityTransaction) {
   return CREDIT_TYPES.has(tx.type)
 }
 
+// Only a transaction whose status has actually resolved to success represents
+// real money that moved - a PENDING or FAILED transfer hasn't landed (or
+// never will), so it must not be counted toward funded/withdrawn totals.
+export function isSuccessfulMovement(tx: GetEquityTransaction) {
+  return tx.status.toLowerCase().includes('complete') || tx.status.toLowerCase().includes('success')
+}
+
 export function walletMovements(transactions: GetEquityTransaction[]) {
   return transactions
     .filter(isWalletMovement)
@@ -22,18 +29,26 @@ export function walletMovements(transactions: GetEquityTransaction[]) {
 }
 
 export function totalFunded(transactions: GetEquityTransaction[]) {
-  return transactions.filter((tx) => tx.type === 'DEPOSIT').reduce((sum, tx) => sum + tx.amount, 0)
+  return transactions
+    .filter((tx) => tx.type === 'DEPOSIT' && isSuccessfulMovement(tx))
+    .reduce((sum, tx) => sum + tx.amount, 0)
 }
 
 export function totalWithdrawn(transactions: GetEquityTransaction[]) {
-  return transactions.filter((tx) => tx.type === 'WITHDRAWAL').reduce((sum, tx) => sum + tx.amount, 0)
+  return transactions
+    .filter((tx) => tx.type === 'WITHDRAWAL' && isSuccessfulMovement(tx))
+    .reduce((sum, tx) => sum + tx.amount, 0)
 }
 
 export function netThisMonth(transactions: GetEquityTransaction[]) {
   const now = new Date()
   const inThisMonth = walletMovements(transactions).filter((tx) => {
     const d = new Date(tx.createdAt)
-    return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
+    return (
+      isSuccessfulMovement(tx) &&
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth()
+    )
   })
   return inThisMonth.reduce((sum, tx) => sum + (isCreditMovement(tx) ? tx.amount : -tx.amount), 0)
 }
@@ -66,6 +81,22 @@ export function movementTitle(tx: GetEquityTransaction) {
 function maskedAccount(accountNumber?: string) {
   if (!accountNumber || accountNumber.length < 4) return null
   return `···${accountNumber.slice(-4)}`
+}
+
+export function statusBadgeStyle(status: string) {
+  const normalized = status.toLowerCase()
+  if (normalized.includes('complete') || normalized.includes('success')) return 'bg-vestra-teal/10 text-vestra-teal'
+  if (normalized.includes('fail') || normalized.includes('cancel')) return 'bg-red-50 text-red-500'
+  if (normalized.includes('pending')) return 'bg-orange-50 text-orange-600'
+  return 'bg-slate-100 text-vestra-textDarkMuted'
+}
+
+function statusLabel(status: string) {
+  return status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()
+}
+
+export function movementStatusLabel(tx: GetEquityTransaction) {
+  return statusLabel(tx.status)
 }
 
 export function movementSubtitle(tx: GetEquityTransaction) {

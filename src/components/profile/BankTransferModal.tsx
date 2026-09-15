@@ -15,12 +15,24 @@ interface BankTransferModalProps {
   onClose: () => void
 }
 
+// The API returns "YYYY-MM-DD HH:mm:ss" (space-separated, no timezone) -
+// that form isn't part of the standardized date grammar, so browsers parse
+// it inconsistently (Invalid Date in some engines). Swapping the space for
+// "T" makes it valid ISO 8601 without changing the represented moment, so
+// every browser parses it the same way.
+function parseExpiry(expiresAt: string) {
+  const isoLike = expiresAt.includes('T') ? expiresAt : expiresAt.replace(' ', 'T')
+  const time = new Date(isoLike).getTime()
+  return Number.isNaN(time) ? null : time
+}
+
 function useCountdown(expiresAt: string | undefined) {
   const [remaining, setRemaining] = useState('--:--')
 
   useEffect(() => {
     if (!expiresAt) return
-    const target = new Date(expiresAt).getTime()
+    const target = parseExpiry(expiresAt)
+    if (target === null) return
 
     const tick = () => {
       const diff = Math.max(0, target - Date.now())

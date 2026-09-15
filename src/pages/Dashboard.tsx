@@ -1,5 +1,7 @@
 import { AlertTriangle, RefreshCw } from 'lucide-react'
+import { useState } from 'react'
 import { AllocationDonut } from '../components/dashboard/AllocationDonut'
+import { KycStatusBanner } from '../components/dashboard/KycStatusBanner'
 import { dashboardMetricsList } from '../components/dashboard/dashboardStats'
 import { recentActivity } from '../components/dashboard/dashboardMetrics'
 import { PerformanceChart } from '../components/dashboard/PerformanceChart'
@@ -8,6 +10,7 @@ import { RecentTransactionsCard } from '../components/dashboard/RecentTransactio
 import { SummaryStatCard } from '../components/dashboard/SummaryStatCard'
 import { UpcomingMaturitiesCard } from '../components/dashboard/UpcomingMaturitiesCard'
 import { DashboardLayout } from '../components/DashboardLayout'
+import { KycModal } from '../components/kyc/KycModal'
 import { useAuth } from '../context/AuthContext'
 import { useMemberBalance } from '../hooks/useMemberBalance'
 import { useOrders } from '../hooks/useOrders'
@@ -24,6 +27,7 @@ function getGreeting() {
 export function Dashboard() {
   const { user } = useAuth()
   const memberId = user?.getEquityMemberId
+  const [isKycModalOpen, setIsKycModalOpen] = useState(false)
 
   const balanceQuery = useMemberBalance(memberId)
   const ordersQuery = useOrders(memberId, 1)
@@ -51,6 +55,7 @@ export function Dashboard() {
     <DashboardLayout
       title={`${getGreeting()}${user ? `, ${user.firstName}` : ''}.`}
       subtitle={today}
+      banner={<KycStatusBanner onOpenKyc={() => setIsKycModalOpen(true)} />}
     >
       <div className="space-y-8 pb-12">
         {!memberId ? (
@@ -117,6 +122,8 @@ export function Dashboard() {
           </>
         )}
       </div>
+
+      <KycModal isOpen={isKycModalOpen} onClose={() => setIsKycModalOpen(false)} />
     </DashboardLayout>
   )
 }

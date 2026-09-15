@@ -17,7 +17,6 @@ import { Assets } from "./pages/Assets";
 import { Dashboard } from "./pages/Dashboard";
 import { ForgotPassword } from "./pages/ForgotPassword";
 import { InvestFlow } from "./pages/InvestFlow";
-import { Kyc } from "./pages/Kyc";
 import { Login } from "./pages/Login";
 import { Onboarding } from "./pages/Onboarding";
 import { Portfolio } from "./pages/Portfolio";
@@ -63,7 +62,6 @@ export default function App() {
           <Route path="/transactions" element={<Transactions />} />
           <Route path="/wallet" element={<Wallet />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/kyc" element={<Kyc />} />
         </Route>
       </Routes>
     </BrowserRouter>

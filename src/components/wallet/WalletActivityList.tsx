@@ -2,10 +2,18 @@ import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { GetEquityTransaction } from '../../lib/api/transactions'
 import { formatMoneyFull } from '../opportunities/tokenFormat'
-import { isCreditMovement, movementSubtitle, movementTitle, shortReference, walletMovements } from './walletMetrics'
+import {
+  isCreditMovement,
+  movementStatusLabel,
+  movementSubtitle,
+  movementTitle,
+  shortReference,
+  statusBadgeStyle,
+  walletMovements,
+} from './walletMetrics'
 
 export function WalletActivityList({ transactions }: { transactions: GetEquityTransaction[] }) {
-  const movements = walletMovements(transactions).slice(0, 6)
+  const movements = walletMovements(transactions).slice(0, 5)
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
@@ -55,7 +63,14 @@ export function WalletActivityList({ transactions }: { transactions: GetEquityTr
                     {isCredit ? '+' : '-'}
                     {formatMoneyFull(tx.amount, tx.currency)}
                   </p>
-                  <p className="mt-0.5 font-inter text-xs text-vestra-textDarkMuted">{shortReference(tx)}</p>
+                  <div className="mt-1 flex items-center justify-end gap-2">
+                    <span
+                      className={`rounded-full px-2 py-0.5 font-inter text-[11px] font-medium ${statusBadgeStyle(tx.status)}`}
+                    >
+                      {movementStatusLabel(tx)}
+                    </span>
+                    <p className="font-inter text-xs text-vestra-textDarkMuted">{shortReference(tx)}</p>
+                  </div>
                 </div>
               </li>
             )

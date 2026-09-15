@@ -2,7 +2,7 @@ import { ArrowLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import brandIllustration from "../../assets/image/BrandIllustration.png";
-import { LogoMark } from "../landing/LogoMark";
+import Logo from "../../assets/white transparent horizontal 1.png";
 
 interface AuthLayoutProps {
   heading: ReactNode;
@@ -21,12 +21,8 @@ export function AuthLayout({ heading, subtitle, children }: AuthLayoutProps) {
         />
 
         <div className="relative z-10 flex items-center justify-between">
-          <Link
-            aria-label="Vestra home"
-            className="flex items-center gap-2 font-[Inter] text-xl font-semibold"
-            to="/"
-          >
-            <LogoMark className="h-5 w-5" />
+          <Link aria-label="Vestra home" to="/">
+            <img src={Logo} className="h-3 w-auto" alt="Vestra Logo" />
             Vestra
           </Link>
           <Link

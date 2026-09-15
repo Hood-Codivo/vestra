@@ -1,8 +1,8 @@
 import { Loader2 } from 'lucide-react'
 import { DashboardLayout } from '../components/DashboardLayout'
+import { KycStatusCard } from '../components/profile/KycStatusCard'
 import { PersonalInfoCard } from '../components/profile/PersonalInfoCard'
 import { ProfileHeaderCard } from '../components/profile/ProfileHeaderCard'
-import { VerificationCard } from '../components/profile/VerificationCard'
 import { WalletCard } from '../components/profile/WalletCard'
 import { useAuth } from '../context/AuthContext'
 
@@ -19,7 +19,7 @@ export function Profile() {
         <div className="max-w-3xl space-y-6 pb-16">
           <ProfileHeaderCard user={user} />
           <WalletCard memberId={user.getEquityMemberId} />
-          <VerificationCard user={user} />
+          <KycStatusCard />
           <PersonalInfoCard user={user} />
         </div>
       )}

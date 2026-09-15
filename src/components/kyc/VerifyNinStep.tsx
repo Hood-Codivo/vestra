@@ -29,7 +29,7 @@ export function VerifyNinStep({
 
   return (
     <div>
-      <StepLabel step={2} total={4} title="Verify NIN" />
+      <StepLabel step={2} total={3} title="Verify NIN" />
       <h2 className="mt-3 font-[Newsreader] text-3xl text-landing-ink">
         Verify your identity
       </h2>

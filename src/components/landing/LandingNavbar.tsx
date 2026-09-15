@@ -1,8 +1,7 @@
 import { ArrowRight, LogOut } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-
-import { LogoMark } from "./LogoMark";
+import Logo from "../../assets/white transparent horizontal 1.png";
 
 const navItems = [
   { label: "Invest", href: "#assets" },
@@ -24,14 +23,13 @@ export function LandingNavbar() {
   return (
     <div className="fixed inset-x-0 top-6 z-30 flex justify-center px-4">
       <nav className="flex w-full max-w-4xl items-center justify-between gap-6 rounded-2xl border border-white/10 bg-landing-bg/80 py-2 pl-4 pr-2 shadow-lg shadow-black/20 backdrop-blur-xl">
-        <a
+        <Link
+          to="/"
           aria-label="Vestra home"
-          className="flex items-center gap-2 text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-landing-gold focus-visible:ring-offset-2 focus-visible:ring-offset-landing-bg"
-          href="#"
+          className="p-2 flex items-center gap-3"
         >
-          <LogoMark className="h-4 w-4" />
-          <span className="text-lg font-semibold tracking-tight">Vestra</span>
-        </a>
+          <img src={Logo} className="h-5 w-auto" alt="Vestra Logo" />
+        </Link>
 
         <div className="hidden items-center gap-7 md:flex">
           {navItems.map((item) => (
