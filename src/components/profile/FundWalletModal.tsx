@@ -15,14 +15,13 @@ interface FundWalletModalProps {
 }
 
 const QUICK_AMOUNTS = [50_000, 100_000, 500_000, 1_000_000]
-const MINIMUM_AMOUNT = 10_000
 
 export function FundWalletModal({ isOpen, memberId, onClose, onFunded }: FundWalletModalProps) {
   const [amount, setAmount] = useState('')
   const fundWalletMutation = useFundWallet()
 
   const numAmount = Number(amount || '0')
-  const isValid = numAmount >= MINIMUM_AMOUNT
+  const isValid = numAmount > 0
 
   const handleClose = () => {
     setAmount('')
@@ -35,7 +34,7 @@ export function FundWalletModal({ isOpen, memberId, onClose, onFunded }: FundWal
       return
     }
     if (!isValid) {
-      toast.error(`Enter at least ${formatMoneyFull(MINIMUM_AMOUNT, 'NGN')}.`)
+      toast.error('Enter an amount to fund.')
       return
     }
 
@@ -126,10 +125,6 @@ export function FundWalletModal({ isOpen, memberId, onClose, onFunded }: FundWal
                 </button>
               ))}
             </div>
-
-            <p className="mt-3 text-sm text-vestra-textDarkMuted">
-              Minimum {formatMoneyFull(MINIMUM_AMOUNT, 'NGN')}.
-            </p>
 
             <button
               type="button"

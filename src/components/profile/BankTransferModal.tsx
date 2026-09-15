@@ -15,14 +15,34 @@ interface BankTransferModalProps {
   onClose: () => void
 }
 
-// The API returns "YYYY-MM-DD HH:mm:ss" (space-separated, no timezone) -
-// that form isn't part of the standardized date grammar, so browsers parse
-// it inconsistently (Invalid Date in some engines). Swapping the space for
-// "T" makes it valid ISO 8601 without changing the represented moment, so
-// every browser parses it the same way.
-function parseExpiry(expiresAt: string) {
+// Different sandbox payment providers return expiresAt in different,
+// non-standardized formats - confirmed live: Flutterwave sends 24-hour
+// "YYYY-MM-DD HH:mm:ss" (space-separated, no timezone), while Mock Bank
+// sends 12-hour "YYYY-MM-DD H:mm:ss AM/PM". Neither is part of the
+// standardized date grammar, so `new Date()` parses them inconsistently
+// (or not at all). Try the 24-hour form first (space -> "T" makes it valid
+// ISO 8601), then fall back to manually parsing the 12-hour form.
+function parseExpiry(expiresAt: string): number | null {
   const isoLike = expiresAt.includes('T') ? expiresAt : expiresAt.replace(' ', 'T')
-  const time = new Date(isoLike).getTime()
+  const isoTime = new Date(isoLike).getTime()
+  if (!Number.isNaN(isoTime)) return isoTime
+
+  const match = expiresAt.match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{1,2}):(\d{2}):(\d{2})\s*(AM|PM)$/i)
+  if (!match) return null
+
+  const [, year, month, day, hourStr, minute, second, meridiem] = match
+  let hour = parseInt(hourStr, 10)
+  if (meridiem.toUpperCase() === 'PM' && hour !== 12) hour += 12
+  if (meridiem.toUpperCase() === 'AM' && hour === 12) hour = 0
+
+  const time = new Date(
+    Number(year),
+    Number(month) - 1,
+    Number(day),
+    hour,
+    Number(minute),
+    Number(second),
+  ).getTime()
   return Number.isNaN(time) ? null : time
 }
 
