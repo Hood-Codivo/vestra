@@ -4,10 +4,10 @@ import { ArrowDown, ArrowUp, ArrowLeftRight, ChevronDown } from 'lucide-react'
 import type { GetEquityTransaction } from '../../lib/api/transactions'
 import {
   formatTransactionAmount,
-  isUnitBased,
   transactionDirection,
   transactionLabel,
   transactionTitle,
+  transactionVolume,
 } from './transactionFormat'
 
 const directionStyles = {
@@ -56,7 +56,7 @@ export function TransactionList({ transactions }: { transactions: GetEquityTrans
           const style = directionStyles[direction]
           const Icon = style.icon
           const isExpanded = expandedId === tx._id
-          const unitBased = isUnitBased(tx)
+          const volume = transactionVolume(tx)
           const status = statusStyle(tx.status)
 
           return (
@@ -85,10 +85,14 @@ export function TransactionList({ transactions }: { transactions: GetEquityTrans
                 <div className="flex items-center justify-between gap-3 pl-[52px] sm:justify-end sm:pl-0">
                   <div className="text-right">
                     <p className={`font-newsreader text-sm font-medium md:text-base ${style.amountColor}`}>
-                      {unitBased
-                        ? `${tx.amount.toLocaleString('en-US', { maximumFractionDigits: 2 })} unit${tx.amount === 1 ? '' : 's'}`
-                        : `${style.sign}${formatTransactionAmount(tx.amount, tx.currency)}`}
+                      {style.sign}
+                      {formatTransactionAmount(tx.amount, tx.currency)}
                     </p>
+                    {volume !== undefined && (
+                      <p className="text-xs text-vestra-textDarkMuted">
+                        {volume.toLocaleString('en-US', { maximumFractionDigits: 2 })} unit{volume === 1 ? '' : 's'}
+                      </p>
+                    )}
                     <p className="mt-0.5 hidden truncate text-xs text-vestra-textDarkMuted md:block">
                       #{tx.reference.slice(-10)}
                     </p>

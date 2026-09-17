@@ -30,6 +30,25 @@ export function cumulativeInvestedSeries(orders: GetEquityOrder[]): InvestmentPo
   })
 }
 
+// Only a SUCCESS transaction represents real money that moved - a
+// pending/failed PURCHASE or SALE attempt never settled, so it must not
+// count toward the cumulative invested total shown on the trend chart.
+export function cumulativeInvestedSeriesFromTransactions(
+  transactions: GetEquityTransaction[],
+): InvestmentPoint[] {
+  const relevant = transactions.filter(
+    (tx) => tx.status === 'SUCCESS' && (tx.type === 'PURCHASE' || tx.type === 'SALE' || tx.type === 'INVESTMENT'),
+  )
+  const sorted = [...relevant].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+  )
+  let running = 0
+  return sorted.map((tx) => {
+    running += tx.type === 'SALE' ? -tx.amount : tx.amount
+    return { date: tx.createdAt, value: running }
+  })
+}
+
 export interface UpcomingMaturity {
   id: string
   title: string

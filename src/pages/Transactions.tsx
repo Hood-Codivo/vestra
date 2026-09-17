@@ -11,8 +11,8 @@ import {
 import { TransactionList } from "../components/transactions/TransactionList";
 import {
   formatTransactionAmount,
-  isUnitBased,
   transactionLabel,
+  transactionVolume,
 } from "../components/transactions/transactionFormat";
 import { useTransactions } from "../hooks/useTransactions";
 import type { GetEquityTransaction } from "../lib/api/transactions";
@@ -33,19 +33,19 @@ function downloadCsv(rows: GetEquityTransaction[]) {
     "Date",
     "Reference",
     "Amount",
+    "Volume",
     "Status",
   ];
   const lines = rows.map((tx) => {
-    const amount = isUnitBased(tx)
-      ? `${tx.amount} units`
-      : formatTransactionAmount(tx.amount, tx.currency);
+    const volume = transactionVolume(tx);
     return [
       tx._id,
       transactionLabel(tx.type),
       tx.type,
       tx.createdAt,
       tx.reference,
-      amount,
+      formatTransactionAmount(tx.amount, tx.currency),
+      volume !== undefined ? `${volume} units` : "",
       tx.status,
     ]
       .map((value) => `"${String(value).replace(/"/g, '""')}"`)
@@ -76,15 +76,19 @@ function downloadPdf(rows: GetEquityTransaction[]) {
 
   autoTable(doc, {
     startY: 32,
-    head: [["Date", "Description", "Type", "Reference", "Amount", "Status"]],
-    body: rows.map((tx) => [
-      new Date(tx.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
-      transactionLabel(tx.type),
-      tx.type,
-      tx.reference,
-      isUnitBased(tx) ? `${tx.amount} units` : formatTransactionAmount(tx.amount, tx.currency),
-      tx.status,
-    ]),
+    head: [["Date", "Description", "Type", "Reference", "Amount", "Volume", "Status"]],
+    body: rows.map((tx) => {
+      const volume = transactionVolume(tx);
+      return [
+        new Date(tx.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+        transactionLabel(tx.type),
+        tx.type,
+        tx.reference,
+        formatTransactionAmount(tx.amount, tx.currency),
+        volume !== undefined ? `${volume} units` : "—",
+        tx.status,
+      ];
+    }),
     styles: { fontSize: 8, cellPadding: 3 },
     headStyles: { fillColor: [12, 38, 32] },
   });

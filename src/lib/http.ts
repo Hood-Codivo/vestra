@@ -1,7 +1,7 @@
 import { getStoredToken } from "./authToken";
 
 export const API_BASE_URL =
-  "https://vestra-server-s44md.ondigitalocean.app/api/";
+  "https://vestra-server-s44md.ondigitalocean.app/api";
 
 export class ApiError extends Error {
   status: number;

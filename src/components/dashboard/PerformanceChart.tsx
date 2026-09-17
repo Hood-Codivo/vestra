@@ -1,15 +1,15 @@
 import { motion } from 'framer-motion'
 import { TrendingUp } from 'lucide-react'
-import type { GetEquityOrder } from '../../lib/api/orders'
+import type { GetEquityTransaction } from '../../lib/api/transactions'
 import { formatMoney, formatMoneyFull } from '../opportunities/tokenFormat'
-import { cumulativeInvestedSeries } from './dashboardMetrics'
+import { cumulativeInvestedSeriesFromTransactions } from './dashboardMetrics'
 
 const CHART_WIDTH = 640
 const CHART_HEIGHT = 220
 
-export function PerformanceChart({ orders, walletBalance }: { orders: GetEquityOrder[]; walletBalance: number }) {
-  const series = cumulativeInvestedSeries(orders)
-  const currency = orders[0]?.currency ?? 'NGN'
+export function PerformanceChart({ transactions }: { transactions: GetEquityTransaction[] }) {
+  const series = cumulativeInvestedSeriesFromTransactions(transactions)
+  const currency = transactions[0]?.currency ?? 'NGN'
 
   if (series.length < 2) {
     return (
@@ -24,11 +24,7 @@ export function PerformanceChart({ orders, walletBalance }: { orders: GetEquityO
     )
   }
 
-  // Wallet balance is only known as of right now (no historical snapshots),
-  // so it's added as a constant offset to every point: the shape of the
-  // line is real (from actual order history), and the latest point matches
-  // the real current portfolio value (invested + cash) shown elsewhere.
-  const values = series.map((p) => p.value + walletBalance)
+  const values = series.map((p) => p.value)
   const maxValue = Math.max(...values, 1)
   const minValue = Math.min(0, ...values)
   const spread = maxValue - minValue || 1

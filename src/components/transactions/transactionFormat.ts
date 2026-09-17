@@ -1,15 +1,11 @@
 import type { GetEquityTransaction } from "../../lib/api/transactions";
 
-// The buy/sell endpoints' own `amount` field is a unit count, not a currency
-// value (confirmed live earlier: buying 400 units of a ₦25 token sends
-// amount=400). The /transactions/me ledger stores that same raw request
-// field verbatim, so PURCHASE/SALE rows carry unit counts here too - they
-// must never be rendered as a naira amount. DEPOSIT and INVESTMENT (the
-// fund-invest flow) do carry a real currency amount.
-const UNIT_BASED_TYPES = new Set(["PURCHASE", "SALE"]);
-
-export function isUnitBased(tx: GetEquityTransaction) {
-  return UNIT_BASED_TYPES.has(tx.type);
+// `amount` on a PURCHASE/SALE row is always the real currency value - no
+// need to branch on status for that. The real unit count (volume) is a
+// separate figure GetEquity reports back once it has processed the order,
+// under a different key depending on whether it was a Buy or a Sell webhook.
+export function transactionVolume(tx: GetEquityTransaction): number | undefined {
+  return tx.rawData?.transaction?.volume ?? tx.rawData?.order?.amount ?? tx.rawData?.order?.volume;
 }
 
 export type TransactionDirection = "credit" | "debit" | "neutral";

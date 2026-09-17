@@ -18,6 +18,16 @@ export interface TransactionRawToken {
   price?: number;
 }
 
+// The GetEquity webhook that reconciled a Buy carries the real unit count
+// under `transaction.volume`; the webhook for a Sell order carries it under
+// `order.amount` instead - the two shapes GetEquity actually sends back.
+export interface TransactionRawWebhookEntity {
+  volume?: number;
+  amount?: number;
+  price?: number | null;
+  type?: string;
+}
+
 export interface GetEquityTransaction {
   _id: string;
   user: string;
@@ -39,6 +49,9 @@ export interface GetEquityTransaction {
       token?: TransactionRawToken;
       [key: string]: unknown;
     } | null;
+    transaction?: TransactionRawWebhookEntity;
+    order?: TransactionRawWebhookEntity;
+    [key: string]: unknown;
   };
 }
 
