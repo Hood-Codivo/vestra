@@ -2,10 +2,11 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, ImageOff, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import type { GetEquityToken } from '../../lib/api/tokens'
+import type { GetEquityMemberTokenBalance, GetEquityToken } from '../../lib/api/tokens'
 import {
   formatDate,
   formatMoney,
+  formatMoneyFull,
   formatTenor,
   getTokenStatus,
   tokenStatusStyles,
@@ -20,8 +21,14 @@ function stripHtml(html: string) {
     .trim()
 }
 
+function isHolding(
+  token: GetEquityToken | GetEquityMemberTokenBalance,
+): token is GetEquityMemberTokenBalance {
+  return 'balance' in token
+}
+
 interface TokenDetailsModalProps {
-  token: GetEquityToken | null
+  token: GetEquityToken | GetEquityMemberTokenBalance | null
   onClose: () => void
 }
 
@@ -42,6 +49,7 @@ export function TokenDetailsModal({ token, onClose }: TokenDetailsModalProps) {
 
   const status = getTokenStatus(token)
   const about = token.asset?.about ? stripHtml(token.asset.about) : null
+  const holding = isHolding(token) ? token : null
 
   const stats: { label: string; value: string }[] = [
     { label: 'Annual Yield', value: `${tokenYield(token)}%` },
@@ -111,6 +119,29 @@ export function TokenDetailsModal({ token, onClose }: TokenDetailsModalProps) {
               <p className="text-sm text-vestra-textDarkMuted">{token.symbol}</p>
 
               {about && <p className="mt-4 text-sm leading-relaxed text-vestra-textDarkMuted">{about}</p>}
+
+              {holding && (
+                <div className="mt-4 grid grid-cols-3 gap-4 rounded-xl bg-vestra-sidebar/5 p-4">
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-vestra-textDarkMuted">Your Balance</p>
+                    <p className="mt-1 truncate font-medium text-vestra-textDark">
+                      {Number(holding.balance).toLocaleString('en-US')} units
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-vestra-textDarkMuted">Current Value</p>
+                    <p className="mt-1 truncate font-medium text-vestra-textDark">
+                      {formatMoneyFull(holding.value, holding.currency)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-vestra-textDarkMuted">Monthly Interest</p>
+                    <p className="mt-1 truncate font-medium text-vestra-teal">
+                      {holding.monthly_interest}%
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <div className="mt-5 grid grid-cols-2 gap-4 rounded-xl border border-slate-200 p-4 sm:grid-cols-3">
                 {stats.map((stat) => (

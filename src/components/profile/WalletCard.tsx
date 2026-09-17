@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { useMemberBalance } from '../../hooks/useMemberBalance'
 import type { FundWalletResponse } from '../../lib/api/wallet'
-import { formatMoney } from '../opportunities/tokenFormat'
+import { formatMoney, formatMoneyFull } from '../opportunities/tokenFormat'
 import { BankTransferModal } from './BankTransferModal'
 import { FundWalletModal } from './FundWalletModal'
 
@@ -70,7 +70,7 @@ export function WalletCard({ memberId }: { memberId: string | undefined }) {
           ) : (
             <>
               <p className="mt-1 font-newsreader text-3xl text-vestra-textDark">
-                {formatMoney(nairaBalance, 'NGN')}
+                {formatMoneyFull(nairaBalance, 'NGN')}
               </p>
               {secondaryCurrencies.some(({ key }) => (balance?.[key] ?? 0) > 0) && (
                 <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-vestra-textDarkMuted">

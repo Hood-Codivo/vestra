@@ -8,6 +8,7 @@ import { portfolioStats } from '../components/portfolio/portfolioStats'
 import { SellTokenModal } from '../components/portfolio/SellTokenModal'
 import { SummaryStatCard } from '../components/dashboard/SummaryStatCard'
 import { DashboardLayout } from '../components/DashboardLayout'
+import { TokenDetailsModal } from '../components/opportunities/TokenDetailsModal'
 import { useAuth } from '../context/AuthContext'
 import { useMemberBalance } from '../hooks/useMemberBalance'
 import { useMemberTokens } from '../hooks/useMemberTokens'
@@ -20,6 +21,7 @@ export function Portfolio() {
   const { user } = useAuth()
   const memberId = user?.getEquityMemberId
   const [sellToken, setSellToken] = useState<GetEquityMemberTokenBalance | null>(null)
+  const [detailsToken, setDetailsToken] = useState<GetEquityMemberTokenBalance | null>(null)
 
   const ordersQuery = useOrders(memberId, 1)
   const balanceQuery = useMemberBalance(memberId)
@@ -171,7 +173,7 @@ export function Portfolio() {
                       token={token}
                       purchaseDate={firstPurchaseDate(orders, token._id)}
                       index={i}
-                      onViewDetails={() => navigate(`/assets/${token._id}`)}
+                      onViewDetails={() => setDetailsToken(token)}
                       onSell={() => setSellToken(token)}
                     />
                   ))}
@@ -212,6 +214,8 @@ export function Portfolio() {
           refetchAll()
         }}
       />
+
+      <TokenDetailsModal token={detailsToken} onClose={() => setDetailsToken(null)} />
     </DashboardLayout>
   )
 }

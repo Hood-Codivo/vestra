@@ -1,14 +1,14 @@
 import { PieChart } from 'lucide-react'
-import type { GetEquityOrder } from '../../lib/api/orders'
-import { allocationByCategory } from './dashboardMetrics'
+import type { GetEquityMemberTokenBalance } from '../../lib/api/tokens'
+import { allocationByHolding } from '../portfolio/holdingFormat'
 
 const SIZE = 160
 const STROKE = 26
 const RADIUS = (SIZE - STROKE) / 2
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS
 
-export function AllocationDonut({ orders }: { orders: GetEquityOrder[] }) {
-  const segments = allocationByCategory(orders)
+export function AllocationDonut({ holdings }: { holdings: GetEquityMemberTokenBalance[] }) {
+  const segments = allocationByHolding(holdings)
   let offset = 0
 
   return (

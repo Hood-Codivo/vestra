@@ -14,36 +14,6 @@ export function weightedYield(orders: GetEquityOrder[]) {
   return weighted / totalValue
 }
 
-const PALETTE = ['#0c2620', '#c8a05a', '#2f8f7a', '#7c9885', '#8c6a4f', '#4a5a6a']
-
-export interface AllocationSlice {
-  label: string
-  percent: number
-  color: string
-  value: number
-}
-
-export function allocationByCategory(orders: GetEquityOrder[]): AllocationSlice[] {
-  const buys = orders.filter((o) => o.type === 'Buy' && o.token)
-  const total = buys.reduce((sum, o) => sum + orderValue(o), 0)
-  if (total === 0) return []
-
-  const byCategory = new Map<string, number>()
-  for (const o of buys) {
-    const key = o.token.investment_category || 'Other'
-    byCategory.set(key, (byCategory.get(key) ?? 0) + orderValue(o))
-  }
-
-  return Array.from(byCategory.entries())
-    .sort((a, b) => b[1] - a[1])
-    .map(([label, value], i) => ({
-      label,
-      value,
-      percent: Math.round((value / total) * 1000) / 10,
-      color: PALETTE[i % PALETTE.length],
-    }))
-}
-
 export interface InvestmentPoint {
   date: string
   value: number

@@ -42,3 +42,34 @@ export function percentGain(token: GetEquityMemberTokenBalance): number {
 export function holdingCategoryLabel(token: GetEquityMemberTokenBalance): string {
   return token.investment_category === "Treasury" ? "Gov't Backed" : token.investment_category;
 }
+
+const ALLOCATION_PALETTE = ["#0c2620", "#c8a05a", "#2f8f7a", "#7c9885", "#8c6a4f", "#4a5a6a"];
+
+export interface AllocationSlice {
+  label: string;
+  percent: number;
+  color: string;
+  value: number;
+}
+
+// Real allocation by category, computed from each holding's real value on
+// GetEquity's ledger - not derived by summing buy/sell orders client-side.
+export function allocationByHolding(holdings: GetEquityMemberTokenBalance[]): AllocationSlice[] {
+  const total = holdings.reduce((sum, t) => sum + t.value, 0);
+  if (total <= 0) return [];
+
+  const byCategory = new Map<string, number>();
+  for (const t of holdings) {
+    const key = t.investment_category || "Other";
+    byCategory.set(key, (byCategory.get(key) ?? 0) + t.value);
+  }
+
+  return Array.from(byCategory.entries())
+    .sort((a, b) => b[1] - a[1])
+    .map(([label, value], i) => ({
+      label,
+      value,
+      percent: Math.round((value / total) * 1000) / 10,
+      color: ALLOCATION_PALETTE[i % ALLOCATION_PALETTE.length],
+    }));
+}

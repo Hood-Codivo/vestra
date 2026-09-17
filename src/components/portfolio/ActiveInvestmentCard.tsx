@@ -1,6 +1,4 @@
 import { motion } from "framer-motion";
-import { ImageOff } from "lucide-react";
-import { useState } from "react";
 import type { GetEquityMemberTokenBalance } from "../../lib/api/tokens";
 import { formatMoneyFull } from "../opportunities/tokenFormat";
 import {
@@ -25,7 +23,6 @@ export function ActiveInvestmentCard({
   onViewDetails,
   onSell,
 }: ActiveInvestmentCardProps) {
-  const [imageFailed, setImageFailed] = useState(false);
   const progress = maturityProgress(token, purchaseDate);
   const daysLeft = daysUntilMaturity(token);
   const gain = percentGain(token);
@@ -39,24 +36,9 @@ export function ActiveInvestmentCard({
         duration: 0.35,
         ease: "easeOut",
       }}
-      className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6"
+      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6"
     >
-      <div className="absolute right-4 top-4 h-9 w-12 shrink-0 overflow-hidden rounded-full border  md:right-5 md:top-5">
-        {token.image && !imageFailed ? (
-          <img
-            src={token.image}
-            alt={token.name}
-            onError={() => setImageFailed(true)}
-            className="h-full w-full object-contain p-1"
-          />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center text-slate-300">
-            <ImageOff className="h-4 w-4" />
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 pr-12">
+      <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-vestra-accent/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-vestra-accent">
           {holdingCategoryLabel(token)}
         </span>
@@ -67,7 +49,7 @@ export function ActiveInvestmentCard({
         )}
       </div>
 
-      <h3 className="mt-3 pr-12 text-lg font-semibold text-vestra-textDark">
+      <h3 className="mt-3 text-lg font-semibold text-vestra-textDark">
         {token.name}
       </h3>
       <p className="mt-1 text-sm text-vestra-textDarkMuted">
@@ -90,6 +72,10 @@ export function ActiveInvestmentCard({
           </span>
         )}
       </div>
+      <p className="mt-1 text-xs text-vestra-textDarkMuted">
+        {Number(token.balance).toLocaleString("en-US")} units
+        {token.monthly_interest > 0 && ` · ${token.monthly_interest}% monthly interest`}
+      </p>
 
       <div className="mt-5">
         <div className="flex justify-between text-xs text-vestra-textDarkMuted">

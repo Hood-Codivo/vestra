@@ -118,7 +118,7 @@ export function Dashboard() {
               <div className="lg:col-span-2">
                 <PerformanceChart orders={orders} walletBalance={walletBalance} />
               </div>
-              <AllocationDonut orders={orders} />
+              <AllocationDonut holdings={holdings} />
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
