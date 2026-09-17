@@ -1,4 +1,6 @@
 import { motion } from 'framer-motion'
+import { ImageOff } from 'lucide-react'
+import { useState } from 'react'
 import type { GetEquityMemberTokenBalance } from '../../lib/api/tokens'
 import { formatMoneyFull } from '../opportunities/tokenFormat'
 
@@ -10,6 +12,7 @@ interface MaturedInvestmentCardProps {
 }
 
 export function MaturedInvestmentCard({ token, index, onReinvest, onWithdraw }: MaturedInvestmentCardProps) {
+  const [imageFailed, setImageFailed] = useState(false)
   const maturedOn = token.maturity ? new Date(token.maturity) : null
   const daysAgo = maturedOn ? Math.max(0, Math.floor((Date.now() - maturedOn.getTime()) / (1000 * 60 * 60 * 24))) : 0
 
@@ -22,9 +25,25 @@ export function MaturedInvestmentCard({ token, index, onReinvest, onWithdraw }: 
     >
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm font-medium text-vestra-textDark">{token.name}</p>
-        <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-vestra-textDarkMuted">
-          {daysAgo === 0 ? 'Today' : `${daysAgo}d ago`}
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-vestra-textDarkMuted">
+            {daysAgo === 0 ? 'Today' : `${daysAgo}d ago`}
+          </span>
+          <div className="h-7 w-7 shrink-0 overflow-hidden rounded-full border border-slate-100 bg-slate-50">
+            {token.image && !imageFailed ? (
+              <img
+                src={token.image}
+                alt={token.name}
+                onError={() => setImageFailed(true)}
+                className="h-full w-full object-contain p-0.5"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-slate-300">
+                <ImageOff className="h-3 w-3" />
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="mt-3 flex justify-between text-xs text-vestra-textDarkMuted">

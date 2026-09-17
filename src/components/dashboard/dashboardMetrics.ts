@@ -6,10 +6,6 @@ export function orderValue(order: GetEquityOrder) {
   return order.price * order.amount
 }
 
-export function netInvested(orders: GetEquityOrder[]) {
-  return orders.reduce((sum, o) => sum + (o.type === 'Buy' ? orderValue(o) : -orderValue(o)), 0)
-}
-
 export function weightedYield(orders: GetEquityOrder[]) {
   const buys = orders.filter((o) => o.type === 'Buy' && o.token)
   const totalValue = buys.reduce((sum, o) => sum + orderValue(o), 0)

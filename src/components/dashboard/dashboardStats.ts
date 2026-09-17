@@ -37,11 +37,7 @@ export function dashboardMetricsList(
       value: formatMoneyFull(portfolioValue, currency),
       trend: portfolioTrend,
     },
-    {
-      id: "total-returns",
-      label: "Total Returns",
-      value: formatMoneyFull(totalReturns, currency),
-    },
+
     {
       id: "annual-yield",
       label: "Annual Yield",

@@ -116,8 +116,8 @@ export function Portfolio() {
           </div>
         ) : isLoading ? (
           <div className="space-y-8">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
                 <div key={i} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />
               ))}
             </div>
@@ -129,7 +129,7 @@ export function Portfolio() {
           </div>
         ) : holdings.length === 0 ? (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {stats.map((stat, i) => (
                 <SummaryStatCard key={stat.id} stat={stat} index={i} />
               ))}
@@ -150,7 +150,7 @@ export function Portfolio() {
           </>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {stats.map((stat, i) => (
                 <SummaryStatCard key={stat.id} stat={stat} index={i} />
               ))}
