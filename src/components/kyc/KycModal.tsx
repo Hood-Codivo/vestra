@@ -7,7 +7,6 @@ import { ApiError } from "../../lib/http";
 import { ReviewStep } from "./ReviewStep";
 import { initialKycData, type KycData } from "./types";
 import { VerifyBvnStep } from "./VerifyBvnStep";
-import { VerifyNinStep } from "./VerifyNinStep";
 
 interface KycModalProps {
   isOpen: boolean;
@@ -49,7 +48,7 @@ export function KycModal({ isOpen, onClose }: KycModalProps) {
 
   const handleSubmit = () => {
     submitKycMutation.mutate(
-      { bvn: data.bvn, nin: data.nin },
+      { bvn: data.bvn },
       {
         onSuccess: (response) => {
           toast.success(response.message);
@@ -107,12 +106,14 @@ export function KycModal({ isOpen, onClose }: KycModalProps) {
                   className="pr-8"
                 >
                   {step === 1 && (
-                    <VerifyBvnStep data={data} onNext={next} updateData={updateData} />
+                    <VerifyBvnStep
+                      data={data}
+                      onNext={next}
+                      updateData={updateData}
+                    />
                   )}
+
                   {step === 2 && (
-                    <VerifyNinStep data={data} onNext={next} updateData={updateData} />
-                  )}
-                  {step === 3 && (
                     <ReviewStep
                       data={data}
                       isSubmitting={submitKycMutation.isPending}

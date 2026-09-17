@@ -1,6 +1,7 @@
 import { getStoredToken } from "./authToken";
 
-export const API_BASE_URL = "https://vestra-backend-wiii.onrender.com/api";
+export const API_BASE_URL =
+  "https://vestra-server-s44md.ondigitalocean.app/api/";
 
 export class ApiError extends Error {
   status: number;
@@ -32,7 +33,9 @@ async function request<TResponse>(
   if (!response.ok) {
     const message =
       payload?.message ||
-      (typeof payload?.error === "string" ? payload.error : payload?.error?.message) ||
+      (typeof payload?.error === "string"
+        ? payload.error
+        : payload?.error?.message) ||
       "Something went wrong. Please try again.";
     throw new ApiError(message, response.status);
   }
@@ -44,7 +47,10 @@ export function apiGet<TResponse>(path: string): Promise<TResponse> {
   return request<TResponse>(path, { method: "GET" });
 }
 
-export function apiPost<TResponse>(path: string, body: unknown): Promise<TResponse> {
+export function apiPost<TResponse>(
+  path: string,
+  body: unknown,
+): Promise<TResponse> {
   return request<TResponse>(path, {
     method: "POST",
     body: JSON.stringify(body),

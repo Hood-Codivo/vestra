@@ -13,6 +13,7 @@ import { DashboardLayout } from '../components/DashboardLayout'
 import { KycModal } from '../components/kyc/KycModal'
 import { useAuth } from '../context/AuthContext'
 import { useMemberBalance } from '../hooks/useMemberBalance'
+import { useMemberTokens } from '../hooks/useMemberTokens'
 import { useOrders } from '../hooks/useOrders'
 import { useTransactions } from '../hooks/useTransactions'
 import { ApiError } from '../lib/http'
@@ -31,6 +32,7 @@ export function Dashboard() {
 
   const balanceQuery = useMemberBalance(memberId)
   const ordersQuery = useOrders(memberId, 1)
+  const memberTokensQuery = useMemberTokens(memberId)
   const transactionsQuery = useTransactions()
 
   const today = new Date().toLocaleDateString('en-US', {
@@ -40,15 +42,20 @@ export function Dashboard() {
     year: 'numeric',
   })
 
-  const isLoading = balanceQuery.isLoading || ordersQuery.isLoading || transactionsQuery.isLoading
-  const isError = balanceQuery.isError || ordersQuery.isError || transactionsQuery.isError
-  const error = balanceQuery.error ?? ordersQuery.error ?? transactionsQuery.error
+  const isLoading =
+    balanceQuery.isLoading || ordersQuery.isLoading || memberTokensQuery.isLoading || transactionsQuery.isLoading
+  const isError = balanceQuery.isError || ordersQuery.isError || memberTokensQuery.isError || transactionsQuery.isError
+  const error = balanceQuery.error ?? ordersQuery.error ?? memberTokensQuery.error ?? transactionsQuery.error
 
   const orders = ordersQuery.data?.data.data.orders ?? []
   const transactions = transactionsQuery.data?.data ?? []
   const walletBalance = balanceQuery.data?.data.data.GNGN ?? 0
 
-  const stats = dashboardMetricsList(orders, walletBalance)
+  // Real token balances/value/earnings from GetEquity's ledger - not derived
+  // by summing buy/sell orders client-side, which can drift from the truth.
+  const holdings = (memberTokensQuery.data?.data.data ?? []).filter((t) => Number(t.balance) > 0)
+
+  const stats = dashboardMetricsList(orders, holdings, walletBalance)
   const activity = recentActivity(orders, transactions)
 
   return (
@@ -75,6 +82,7 @@ export function Dashboard() {
               onClick={() => {
                 balanceQuery.refetch()
                 ordersQuery.refetch()
+                memberTokensQuery.refetch()
                 transactionsQuery.refetch()
               }}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-vestra-sidebar px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep"

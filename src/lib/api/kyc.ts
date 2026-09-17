@@ -11,7 +11,6 @@ export type KycStatus = (typeof KYC_STATUS)[keyof typeof KYC_STATUS];
 
 export interface KycIdentityPayload {
   bvn: string;
-  nin: string;
 }
 
 export interface KycIdentityResponse {

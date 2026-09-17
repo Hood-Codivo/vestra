@@ -6,15 +6,23 @@ import {
 import type { SummaryStat } from "../dashboard/SummaryStatCard";
 import { formatMoneyFull } from "../opportunities/tokenFormat";
 import type { GetEquityOrder } from "../../lib/api/orders";
+import type { GetEquityMemberTokenBalance } from "../../lib/api/tokens";
 import { orderValue } from "./orderFormat";
 
 export function portfolioStats(
   orders: GetEquityOrder[],
+  holdings: GetEquityMemberTokenBalance[],
   walletBalanceNgn: number,
 ): SummaryStat[] {
-  const currency = orders[0]?.currency ?? "NGN";
+  const currency = holdings[0]?.currency ?? orders[0]?.currency ?? "NGN";
+
+  // Real total value and returns - the sum of each holding's real value/
+  // earnings from GetEquity's ledger (/getequity/members/tokens/{memberId}),
+  // not derived by summing buy/sell orders client-side.
+  const portfolioValue = holdings.reduce((sum, t) => sum + t.value, 0);
+  const totalReturns = holdings.reduce((sum, t) => sum + t.earnings, 0);
+
   const invested = netInvested(orders);
-  const portfolioValue = invested + walletBalanceNgn;
 
   const series = cumulativeInvestedSeries(orders);
   let portfolioTrend: SummaryStat["trend"];
@@ -65,7 +73,7 @@ export function portfolioStats(
     {
       id: "total-returns",
       label: "Total Returns",
-      value: formatMoneyFull(0, currency),
+      value: formatMoneyFull(totalReturns, currency),
       trend:
         yieldRate > 0
           ? { change: `${yieldRate.toFixed(1)}% weighted yield`, trendUp: true }

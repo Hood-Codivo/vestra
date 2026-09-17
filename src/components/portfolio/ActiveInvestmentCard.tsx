@@ -1,20 +1,20 @@
 import { motion } from 'framer-motion'
-import type { GetEquityOrder } from '../../lib/api/orders'
-import { formatMoneyFull, tokenYield } from '../opportunities/tokenFormat'
-import { daysUntilMaturity, maturityProgress, orderValue } from './orderFormat'
+import type { GetEquityMemberTokenBalance } from '../../lib/api/tokens'
+import { formatMoneyFull } from '../opportunities/tokenFormat'
+import { daysUntilMaturity, holdingCategoryLabel, maturityProgress, percentGain } from './holdingFormat'
 
 interface ActiveInvestmentCardProps {
-  order: GetEquityOrder
+  token: GetEquityMemberTokenBalance
+  purchaseDate: string | undefined
   index: number
   onViewDetails: () => void
   onSell: () => void
 }
 
-export function ActiveInvestmentCard({ order, index, onViewDetails, onSell }: ActiveInvestmentCardProps) {
-  const token = order.token
-  const progress = maturityProgress(order)
-  const daysLeft = daysUntilMaturity(order)
-  const yieldRate = token ? tokenYield(token) : 0
+export function ActiveInvestmentCard({ token, purchaseDate, index, onViewDetails, onSell }: ActiveInvestmentCardProps) {
+  const progress = maturityProgress(token, purchaseDate)
+  const daysLeft = daysUntilMaturity(token)
+  const gain = percentGain(token)
 
   return (
     <motion.div
@@ -25,7 +25,7 @@ export function ActiveInvestmentCard({ order, index, onViewDetails, onSell }: Ac
     >
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-vestra-accent/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-vestra-accent">
-          {token?.investment_category ?? 'Investment'}
+          {holdingCategoryLabel(token)}
         </span>
         {daysLeft > 0 && daysLeft <= 30 && (
           <span className="rounded-full bg-orange-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-orange-600">
@@ -34,15 +34,15 @@ export function ActiveInvestmentCard({ order, index, onViewDetails, onSell }: Ac
         )}
       </div>
 
-      <h3 className="mt-3 text-lg font-semibold text-vestra-textDark">{token?.name ?? 'Unknown asset'}</h3>
+      <h3 className="mt-3 text-lg font-semibold text-vestra-textDark">{token.name}</h3>
       <p className="mt-1 text-sm text-vestra-textDarkMuted">
-        Matures {token ? new Date(token.maturity).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
+        Matures {new Date(token.maturity).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
         {daysLeft > 0 && ` · ${daysLeft}d left`}
       </p>
 
       <div className="mt-4 flex items-baseline gap-2">
-        <p className="font-newsreader text-2xl text-vestra-textDark">{formatMoneyFull(orderValue(order), order.currency)}</p>
-        <span className="text-sm font-medium text-vestra-teal">+{yieldRate}%</span>
+        <p className="font-newsreader text-2xl text-vestra-textDark">{formatMoneyFull(token.value, token.currency)}</p>
+        {gain > 0 && <span className="text-sm font-medium text-vestra-teal">+{gain.toFixed(2)}%</span>}
       </div>
 
       <div className="mt-5">

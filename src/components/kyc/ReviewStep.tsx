@@ -22,12 +22,11 @@ export function ReviewStep({
 }: ReviewStepProps) {
   const rows = [
     { label: "Bank verification number", value: mask(data.bvn), step: 1 },
-    { label: "National ID number", value: mask(data.nin), step: 2 },
   ];
 
   return (
     <div>
-      <StepLabel step={3} total={3} title="Review" />
+      <StepLabel step={2} total={2} title="Review" />
       <h2 className="mt-3 font-[Newsreader] text-3xl text-landing-ink">
         Review your information
       </h2>

@@ -2,21 +2,20 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { ArrowRight, Loader2, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import type { GetEquityOrder } from '../../lib/api/orders'
+import type { GetEquityMemberTokenBalance } from '../../lib/api/tokens'
 import { ApiError } from '../../lib/http'
 import { useSellToken } from '../../hooks/useSellToken'
 
 interface SellTokenModalProps {
-  order: GetEquityOrder | null
+  token: GetEquityMemberTokenBalance | null
   memberId: string | undefined
   onClose: () => void
   onSold: () => void
 }
 
-export function SellTokenModal({ order, memberId, onClose, onSold }: SellTokenModalProps) {
+export function SellTokenModal({ token, memberId, onClose, onSold }: SellTokenModalProps) {
   const [amount, setAmount] = useState('')
   const sellTokenMutation = useSellToken()
-  const token = order?.token
   const minSell = token?.min_trade?.sell ?? 1
 
   const handleClose = () => {
@@ -37,7 +36,7 @@ export function SellTokenModal({ order, memberId, onClose, onSold }: SellTokenMo
     }
 
     sellTokenMutation.mutate(
-      { memberId, tokenId: token._id, payload: { amount: numAmount, currency: order?.currency ?? 'NGN' } },
+      { memberId, tokenId: token._id, payload: { amount: numAmount, currency: token.currency } },
       {
         onSuccess: (response) => {
           toast.success(response.message)
@@ -55,7 +54,7 @@ export function SellTokenModal({ order, memberId, onClose, onSold }: SellTokenMo
 
   return (
     <AnimatePresence>
-      {order && token && (
+      {token && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -81,7 +80,7 @@ export function SellTokenModal({ order, memberId, onClose, onSold }: SellTokenMo
 
             <h2 className="text-lg font-semibold text-vestra-textDark">Sell {token.name}</h2>
             <p className="mt-1 text-sm text-vestra-textDarkMuted">
-              You currently hold {order.amount.toLocaleString('en-US')} units from this order. Enter how many
+              You currently hold {Number(token.balance).toLocaleString('en-US')} units. Enter how many
               units you want to sell.
             </p>
 

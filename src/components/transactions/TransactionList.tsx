@@ -20,6 +20,15 @@ function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+function statusStyle(status: string) {
+  const normalized = status.toLowerCase()
+  if (normalized.includes('fail') || normalized.includes('cancel') || normalized.includes('reject')) {
+    return { badge: 'bg-red-50 text-red-600', dot: 'bg-red-500' }
+  }
+  if (normalized.includes('pending')) return { badge: 'bg-orange-50 text-orange-600', dot: 'bg-orange-500' }
+  return { badge: 'bg-vestra-teal/10 text-vestra-teal', dot: 'bg-vestra-teal' }
+}
+
 export function TransactionList({ transactions }: { transactions: GetEquityTransaction[] }) {
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
@@ -48,7 +57,7 @@ export function TransactionList({ transactions }: { transactions: GetEquityTrans
           const Icon = style.icon
           const isExpanded = expandedId === tx._id
           const unitBased = isUnitBased(tx)
-          const isCompleted = tx.status.toLowerCase() === 'completed'
+          const status = statusStyle(tx.status)
 
           return (
             <div key={tx._id}>
@@ -87,14 +96,12 @@ export function TransactionList({ transactions }: { transactions: GetEquityTrans
 
                   <div className="flex shrink-0 items-center gap-2 md:w-28 md:justify-end">
                     <span
-                      className={`hidden rounded-full px-2.5 py-1 text-xs font-medium md:inline ${
-                        isCompleted ? 'bg-vestra-teal/10 text-vestra-teal' : 'bg-orange-50 text-orange-600'
-                      }`}
+                      className={`hidden rounded-full px-2.5 py-1 text-xs font-medium md:inline ${status.badge}`}
                     >
                       {tx.status}
                     </span>
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full md:hidden ${isCompleted ? 'bg-vestra-teal' : 'bg-orange-500'}`}
+                      className={`h-2 w-2 shrink-0 rounded-full md:hidden ${status.dot}`}
                       title={tx.status}
                     />
                     <ChevronDown

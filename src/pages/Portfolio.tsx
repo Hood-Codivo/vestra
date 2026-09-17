@@ -2,52 +2,61 @@ import { AlertTriangle, ArrowRight, RefreshCw, ShieldOff } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ActiveInvestmentCard } from '../components/portfolio/ActiveInvestmentCard'
+import { firstPurchaseDate, isMaturedHolding } from '../components/portfolio/holdingFormat'
 import { MaturedInvestmentCard } from '../components/portfolio/MaturedInvestmentCard'
-import { isMatured } from '../components/portfolio/orderFormat'
 import { portfolioStats } from '../components/portfolio/portfolioStats'
 import { SellTokenModal } from '../components/portfolio/SellTokenModal'
 import { SummaryStatCard } from '../components/dashboard/SummaryStatCard'
 import { DashboardLayout } from '../components/DashboardLayout'
 import { useAuth } from '../context/AuthContext'
 import { useMemberBalance } from '../hooks/useMemberBalance'
+import { useMemberTokens } from '../hooks/useMemberTokens'
 import { useOrders } from '../hooks/useOrders'
-import type { GetEquityOrder } from '../lib/api/orders'
+import type { GetEquityMemberTokenBalance } from '../lib/api/tokens'
 import { ApiError } from '../lib/http'
 
 export function Portfolio() {
   const navigate = useNavigate()
   const { user } = useAuth()
   const memberId = user?.getEquityMemberId
-  const [sellOrder, setSellOrder] = useState<GetEquityOrder | null>(null)
+  const [sellToken, setSellToken] = useState<GetEquityMemberTokenBalance | null>(null)
 
   const ordersQuery = useOrders(memberId, 1)
   const balanceQuery = useMemberBalance(memberId)
+  const memberTokensQuery = useMemberTokens(memberId)
 
   const orders = useMemo(() => ordersQuery.data?.data.data.orders ?? [], [ordersQuery.data])
   const walletBalance = balanceQuery.data?.data.data.GNGN ?? 0
 
-  const holdings = useMemo(() => orders.filter((o) => o.type === 'Buy' && o.token), [orders])
-  const activeHoldings = useMemo(() => holdings.filter((o) => !isMatured(o)), [holdings])
-  const maturedHoldings = useMemo(() => holdings.filter((o) => isMatured(o)), [holdings])
+  // Real token balances/value/earnings from GetEquity's ledger - not derived
+  // by summing buy/sell orders client-side, which can drift from the truth.
+  const holdings = useMemo(
+    () => (memberTokensQuery.data?.data.data ?? []).filter((t) => Number(t.balance) > 0),
+    [memberTokensQuery.data],
+  )
+
+  const activeHoldings = useMemo(() => holdings.filter((t) => !isMaturedHolding(t)), [holdings])
+  const maturedHoldings = useMemo(() => holdings.filter((t) => isMaturedHolding(t)), [holdings])
 
   const categoryLabel = useMemo(() => {
-    const categories = new Set(activeHoldings.map((o) => o.token.investment_category))
+    const categories = new Set(activeHoldings.map((t) => t.investment_category))
     if (categories.size === 0) return ''
     if (categories.size === 1) return `All ${[...categories][0]}`
     return `${categories.size} categories`
   }, [activeHoldings])
 
-  const isLoading = ordersQuery.isLoading || balanceQuery.isLoading
-  const isError = ordersQuery.isError || balanceQuery.isError
-  const error = ordersQuery.error ?? balanceQuery.error
+  const isLoading = ordersQuery.isLoading || balanceQuery.isLoading || memberTokensQuery.isLoading
+  const isError = ordersQuery.isError || balanceQuery.isError || memberTokensQuery.isError
+  const error = ordersQuery.error ?? balanceQuery.error ?? memberTokensQuery.error
 
-  const stats = portfolioStats(orders, walletBalance)
+  const stats = portfolioStats(orders, holdings, walletBalance)
 
   const handleWithdraw = () => navigate('/wallet')
 
   const refetchAll = () => {
     ordersQuery.refetch()
     balanceQuery.refetch()
+    memberTokensQuery.refetch()
   }
 
   return (
@@ -156,13 +165,14 @@ export function Portfolio() {
                 </p>
 
                 <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
-                  {activeHoldings.map((order, i) => (
+                  {activeHoldings.map((token, i) => (
                     <ActiveInvestmentCard
-                      key={order._id}
-                      order={order}
+                      key={token._id}
+                      token={token}
+                      purchaseDate={firstPurchaseDate(orders, token._id)}
                       index={i}
-                      onViewDetails={() => navigate(`/assets/${order.token._id}`)}
-                      onSell={() => setSellOrder(order)}
+                      onViewDetails={() => navigate(`/assets/${token._id}`)}
+                      onSell={() => setSellToken(token)}
                     />
                   ))}
                 </div>
@@ -171,18 +181,18 @@ export function Portfolio() {
 
             {maturedHoldings.length > 0 && (
               <div>
-                <h2 className="font-newsreader text-2xl text-vestra-textDark">Matured Investments</h2>
+                <h2 className="font-newsreader text-2xl text-vestra-textDark">Matured Investment</h2>
                 <p className="mt-1 text-sm text-vestra-textDarkMuted">
                   {maturedHoldings.length} position{maturedHoldings.length === 1 ? '' : 's'} ready for action
                 </p>
 
                 <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {maturedHoldings.map((order, i) => (
+                  {maturedHoldings.map((token, i) => (
                     <MaturedInvestmentCard
-                      key={order._id}
-                      order={order}
+                      key={token._id}
+                      token={token}
                       index={i}
-                      onReinvest={() => navigate(`/invest/${order.token._id}`)}
+                      onReinvest={() => navigate(`/invest/${token._id}`)}
                       onWithdraw={handleWithdraw}
                     />
                   ))}
@@ -194,11 +204,11 @@ export function Portfolio() {
       </div>
 
       <SellTokenModal
-        order={sellOrder}
+        token={sellToken}
         memberId={memberId}
-        onClose={() => setSellOrder(null)}
+        onClose={() => setSellToken(null)}
         onSold={() => {
-          setSellOrder(null)
+          setSellToken(null)
           refetchAll()
         }}
       />

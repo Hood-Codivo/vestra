@@ -1,4 +1,6 @@
 import { AlertTriangle, Download, FileDown, RefreshCw } from "lucide-react";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 import { useMemo, useState } from "react";
 import { DashboardLayout } from "../components/DashboardLayout";
 import {
@@ -57,6 +59,37 @@ function downloadCsv(rows: GetEquityTransaction[]) {
   link.download = `vestra-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+function downloadPdf(rows: GetEquityTransaction[]) {
+  const doc = new jsPDF();
+
+  doc.setFontSize(16);
+  doc.text("Vestra Transaction Statement", 14, 18);
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text(
+    `Generated ${new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}`,
+    14,
+    25,
+  );
+
+  autoTable(doc, {
+    startY: 32,
+    head: [["Date", "Description", "Type", "Reference", "Amount", "Status"]],
+    body: rows.map((tx) => [
+      new Date(tx.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      transactionLabel(tx.type),
+      tx.type,
+      tx.reference,
+      isUnitBased(tx) ? `${tx.amount} units` : formatTransactionAmount(tx.amount, tx.currency),
+      tx.status,
+    ]),
+    styles: { fontSize: 8, cellPadding: 3 },
+    headStyles: { fillColor: [12, 38, 32] },
+  });
+
+  doc.save(`vestra-statement-${new Date().toISOString().slice(0, 10)}.pdf`);
 }
 
 export function Transactions() {
@@ -119,8 +152,10 @@ export function Transactions() {
           </button>
           <button
             type="button"
+            onClick={() => downloadPdf(filtered)}
+            disabled={filtered.length === 0}
             aria-label="Download PDF"
-            className="flex items-center gap-2 rounded-xl bg-vestra-sidebar p-2.5 font-inter text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep sm:px-4"
+            className="flex items-center gap-2 rounded-xl bg-vestra-sidebar p-2.5 font-inter text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
           >
             <FileDown className="h-4 w-4 shrink-0" />
             <span className="hidden whitespace-nowrap sm:inline">

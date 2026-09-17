@@ -3,6 +3,15 @@ import { Link } from "react-router-dom";
 import type { RecentActivityItem } from "./dashboardMetrics";
 import { formatMoneyFull } from "../opportunities/tokenFormat";
 
+function statusBadgeStyle(status: string) {
+  const normalized = status.toLowerCase();
+  if (normalized.includes("fail") || normalized.includes("cancel") || normalized.includes("reject")) {
+    return "text-red-600 bg-red-50";
+  }
+  if (normalized.includes("pending")) return "text-orange-600 bg-orange-50";
+  return "text-[#3D8B78] bg-[#5C9E8A1A]";
+}
+
 export function RecentTransactionsCard({
   items,
 }: {
@@ -72,7 +81,7 @@ export function RecentTransactionsCard({
                   {item.isCredit ? "+" : "-"}
                   {formatMoneyFull(item.amount, item.currency)}
                 </p>
-                <span className="text-[10px] text-[#3D8B78] bg-[#5C9E8A1A] p-1 rounded-md">
+                <span className={`text-[10px] p-1 rounded-md ${statusBadgeStyle(item.status)}`}>
                   {item.status}
                 </span>
               </div>

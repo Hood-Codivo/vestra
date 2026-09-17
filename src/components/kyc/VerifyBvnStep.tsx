@@ -28,7 +28,7 @@ export function VerifyBvnStep({
 
   return (
     <div>
-      <StepLabel step={1} total={3} title="Verify BVN" />
+      <StepLabel step={1} total={2} title="Verify BVN" />
       <h2 className="mt-3 font-[Newsreader] text-3xl text-landing-ink">
         Verify banking identity
       </h2>

@@ -21,6 +21,7 @@ export interface GetEquityToken {
   investment_category: string;
   payout_frequency: string;
   interest: number;
+  monthly_interest: number;
   final_rate?: number;
   tenor: number;
   risk: string;
@@ -65,6 +66,33 @@ export interface GetEquityTokensResponse {
 
 export function getTokens(page = 1) {
   return apiGet<GetEquityTokensResponse>(`/getequity/tokens?page=${page}`);
+}
+
+// A member's real token balance - the authoritative source for what they
+// currently hold and its live value/earnings (GetEquity's ledger), unlike
+// deriving holdings by summing buy/sell orders client-side.
+export interface GetEquityMemberTokenBalance extends GetEquityToken {
+  balance: string;
+  escrow: string;
+  lien: string;
+  offer_hold: string;
+  usd_value: number;
+  value: number;
+  earnings: number;
+}
+
+export interface GetEquityMemberTokensResponse {
+  success: boolean;
+  message: string;
+  data: {
+    status: string;
+    message: string;
+    data: GetEquityMemberTokenBalance[];
+  };
+}
+
+export function getMemberTokens(memberId: string) {
+  return apiGet<GetEquityMemberTokensResponse>(`/getequity/members/tokens/${memberId}`);
 }
 
 export interface BuyTokenPayload {
