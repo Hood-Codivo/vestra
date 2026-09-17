@@ -29,7 +29,7 @@ export function WalletActivityList({ transactions }: { transactions: GetEquityTr
 
       {movements.length === 0 ? (
         <p className="mt-6 py-6 text-center font-inter text-sm text-vestra-textDarkMuted">
-          Your wallet funding and withdrawals will show up here.
+          Your wallet funding, withdrawals and investments will show up here.
         </p>
       ) : (
         <ul className="mt-4 divide-y divide-slate-100">

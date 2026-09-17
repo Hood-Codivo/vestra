@@ -1,11 +1,7 @@
 import type { GetEquityTransaction } from '../../lib/api/transactions'
 
-// The wallet page only tracks currency-denominated movements. PURCHASE/SALE
-// rows from /transactions/me only store a unit count (not a currency value -
-// same limitation documented on the Transactions page), so they're excluded
-// here rather than shown as a misleading naira amount.
-const CREDIT_TYPES = new Set(['DEPOSIT'])
-const DEBIT_TYPES = new Set(['WITHDRAWAL', 'INVESTMENT'])
+const CREDIT_TYPES = new Set(['DEPOSIT', 'SALE'])
+const DEBIT_TYPES = new Set(['WITHDRAWAL', 'INVESTMENT', 'PURCHASE'])
 
 export function isWalletMovement(tx: GetEquityTransaction) {
   return CREDIT_TYPES.has(tx.type) || DEBIT_TYPES.has(tx.type)
@@ -57,6 +53,8 @@ const REFERENCE_PREFIX: Record<string, string> = {
   DEPOSIT: 'FND',
   WITHDRAWAL: 'WTH',
   INVESTMENT: 'INV',
+  PURCHASE: 'BUY',
+  SALE: 'SEL',
 }
 
 export function shortReference(tx: GetEquityTransaction) {
@@ -69,6 +67,8 @@ const TITLE_BY_TYPE: Record<string, string> = {
   DEPOSIT: 'Bank Transfer',
   WITHDRAWAL: 'Withdrawal',
   INVESTMENT: 'Investment',
+  PURCHASE: 'Token Purchase',
+  SALE: 'Token Sale',
 }
 
 export function movementTitle(tx: GetEquityTransaction) {
