@@ -1,9 +1,12 @@
 import { motion } from "framer-motion";
+import { ImageOff } from "lucide-react";
+import { useState } from "react";
 import type { GetEquityToken } from "../../lib/api/tokens";
 import {
   formatDate,
   formatMoney,
   formatTenor,
+  tokenProgress,
   tokenYield,
 } from "./tokenFormat";
 
@@ -18,6 +21,8 @@ export function TokenCard({ token, index, onInvest, onViewDetails }: TokenCardPr
   const yieldValue = tokenYield(token);
   const pricePerUnit = token.price?.buy || 1;
   const minimumUnits = (token.min_trade?.buy ?? 0) / pricePerUnit;
+  const progress = tokenProgress(token);
+  const [imageFailed, setImageFailed] = useState(false);
 
   return (
     <motion.div
@@ -44,12 +49,28 @@ export function TokenCard({ token, index, onInvest, onViewDetails }: TokenCardPr
           </div>
         </div>
 
-        <h3 className="mt-4 line-clamp-2 text-lg font-semibold text-vestra-textDark">
-          {token.name}
-        </h3>
-        <p className="mt-1 text-sm text-vestra-textDarkMuted">
-          {token.investment_type} · Matures {formatDate(token.maturity)}
-        </p>
+        <div className="mt-4 flex items-center gap-4">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-50">
+            {token.image && !imageFailed ? (
+              <img
+                src={token.image}
+                alt={token.name}
+                onError={() => setImageFailed(true)}
+                className="h-full w-full object-contain p-1.5"
+              />
+            ) : (
+              <ImageOff className="h-6 w-6 text-slate-300" />
+            )}
+          </div>
+          <div className="min-w-0">
+            <h3 className="line-clamp-2 text-lg font-semibold text-vestra-textDark">
+              {token.name}
+            </h3>
+            <p className="mt-1 text-sm text-vestra-textDarkMuted">
+              {token.investment_type} · Matures {formatDate(token.maturity)}
+            </p>
+          </div>
+        </div>
 
         <div className="mt-5 border-t border-slate-100 pt-4">
           <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -98,12 +119,12 @@ export function TokenCard({ token, index, onInvest, onViewDetails }: TokenCardPr
         <div className="mt-5">
           <div className="flex justify-between text-xs text-vestra-textDarkMuted">
             <span>Subscription</span>
-            <span>{token.percentage}% filled</span>
+            <span>{progress.toFixed(1)}% filled</span>
           </div>
           <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
             <motion.div
               initial={{ width: 0 }}
-              animate={{ width: `${Math.min(token.percentage, 100)}%` }}
+              animate={{ width: `${progress}%` }}
               transition={{ duration: 0.8, delay: 0.1 }}
               className="h-full rounded-full bg-gradient-to-r from-vestra-sidebar to-vestra-accent"
             />

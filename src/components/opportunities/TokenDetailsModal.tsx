@@ -9,6 +9,7 @@ import {
   formatMoneyFull,
   formatTenor,
   getTokenStatus,
+  tokenProgress,
   tokenStatusStyles,
   tokenYield,
 } from './tokenFormat'
@@ -50,6 +51,7 @@ export function TokenDetailsModal({ token, onClose }: TokenDetailsModalProps) {
   const status = getTokenStatus(token)
   const about = token.asset?.about ? stripHtml(token.asset.about) : null
   const holding = isHolding(token) ? token : null
+  const progress = tokenProgress(token)
 
   const stats: { label: string; value: string }[] = [
     { label: 'Annual Yield', value: `${tokenYield(token)}%` },
@@ -155,11 +157,11 @@ export function TokenDetailsModal({ token, onClose }: TokenDetailsModalProps) {
               <div className="mt-5">
                 <div className="flex justify-between text-xs text-vestra-textDarkMuted">
                   <span>Subscription</span>
-                  <span>{token.percentage}% filled</span>
+                  <span>{progress.toFixed(1)}% filled</span>
                 </div>
                 <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                   <div
-                    style={{ width: `${Math.min(token.percentage, 100)}%` }}
+                    style={{ width: `${progress}%` }}
                     className="h-full rounded-full bg-gradient-to-r from-vestra-sidebar to-vestra-accent"
                   />
                 </div>

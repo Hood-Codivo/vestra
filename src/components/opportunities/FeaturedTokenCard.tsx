@@ -1,4 +1,5 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ImageOff } from "lucide-react";
+import { useState } from "react";
 import type { GetEquityToken } from "../../lib/api/tokens";
 import { formatMoney, formatTenor, tokenYield } from "./tokenFormat";
 
@@ -8,6 +9,8 @@ interface FeaturedTokenCardProps {
 }
 
 export function FeaturedTokenCard({ token, onInvest }: FeaturedTokenCardProps) {
+  const [imageFailed, setImageFailed] = useState(false);
+
   return (
     <div className="relative overflow-hidden rounded-3xl bg-vestra-sidebar p-6 md:p-10">
       <div
@@ -21,6 +24,18 @@ export function FeaturedTokenCard({ token, onInvest }: FeaturedTokenCardProps) {
 
       <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-xl gap-5">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white md:h-20 md:w-20">
+            {token.image && !imageFailed ? (
+              <img
+                src={token.image}
+                alt={token.name}
+                onError={() => setImageFailed(true)}
+                className="h-full w-full object-contain p-1.5"
+              />
+            ) : (
+              <ImageOff className="h-6 w-6 text-slate-300" />
+            )}
+          </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-vestra-accent px-3 py-1 text-xs font-semibold uppercase tracking-wider text-vestra-sidebar">

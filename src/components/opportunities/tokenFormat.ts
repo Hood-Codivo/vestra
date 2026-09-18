@@ -64,3 +64,35 @@ export const tokenStatusStyles: Record<TokenStatus, string> = {
 export function tokenYield(token: GetEquityToken) {
   return token.final_rate ?? token.interest ?? 0;
 }
+
+// `total_raised` is a unit count, so the currency raised is units x unit
+// price. The API's own `percentage` field is unreliable (returns 99900 for a
+// token that is 46% subscribed), so progress is derived from the real figures.
+export function tokenRaised(token: GetEquityToken) {
+  return (token.total_raised ?? 0) * token.price.buy;
+}
+
+export function tokenProgress(token: GetEquityToken) {
+  if (!token.raise_amount || token.raise_amount <= 0) return 0;
+  return Math.min(100, Math.max(0, (tokenRaised(token) / token.raise_amount) * 100));
+}
+
+export function tokenAvailable(token: GetEquityToken) {
+  const remainingUnits = Math.max(0, (token.supply ?? 0) - (token.total_raised ?? 0));
+  return remainingUnits * token.price.buy;
+}
+
+export function currencyName(code: string) {
+  try {
+    return new Intl.DisplayNames(["en"], { type: "currency" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+export function formatDayMonthYear(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  const month = date.toLocaleDateString("en-US", { month: "short" });
+  return `${date.getDate()} ${month}, ${date.getFullYear()}`;
+}

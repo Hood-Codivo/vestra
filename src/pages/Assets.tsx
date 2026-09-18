@@ -5,7 +5,6 @@ import { DashboardLayout } from "../components/DashboardLayout";
 import { FeaturedTokenCard } from "../components/opportunities/FeaturedTokenCard";
 import { TokenCard } from "../components/opportunities/TokenCard";
 import { TokenCardSkeleton } from "../components/opportunities/TokenCardSkeleton";
-import { TokenDetailsModal } from "../components/opportunities/TokenDetailsModal";
 import {
   TokenFilterBar,
   type TokenSortOption,
@@ -19,15 +18,16 @@ import { useTokens } from "../hooks/useTokens";
 import type { GetEquityToken } from "../lib/api/tokens";
 import { ApiError } from "../lib/http";
 
+// Dangote Petroleum Refinery IPO - pinned as the featured opportunity whenever
+// it is open and present in the loaded page of tokens.
+const FEATURED_SYMBOL = "DPRI";
+
 export function Assets() {
   const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All Types");
   const [sort, setSort] = useState<TokenSortOption>("yield");
-  const [selectedToken, setSelectedToken] = useState<GetEquityToken | null>(
-    null,
-  );
 
   const { data, isLoading, isError, error, refetch, isFetching } =
     useTokens(page);
@@ -79,6 +79,8 @@ export function Assets() {
 
   const featured = useMemo(() => {
     const open = tokens.filter((t) => getTokenStatus(t) === "Open");
+    const pinned = open.find((t) => t.symbol === FEATURED_SYMBOL);
+    if (pinned) return pinned;
     const pool = open.length > 0 ? open : tokens;
     return pool.reduce<GetEquityToken | null>((best, current) => {
       if (!best) return current;
@@ -156,7 +158,7 @@ export function Assets() {
                       token={token}
                       index={i}
                       onInvest={() => navigate(`/invest/${token._id}`)}
-                      onViewDetails={() => setSelectedToken(token)}
+                      onViewDetails={() => navigate(`/assets/${token._id}`, { state: { token } })}
                     />
                   ))}
                 </div>
@@ -184,10 +186,6 @@ export function Assets() {
         )}
       </div>
 
-      <TokenDetailsModal
-        token={selectedToken}
-        onClose={() => setSelectedToken(null)}
-      />
     </DashboardLayout>
   );
 }

@@ -1,5 +1,12 @@
 import { apiGet, apiPost } from "../http";
 
+export interface TokenDocument {
+  _id: string;
+  name: string;
+  url: string;
+  type?: string;
+}
+
 export interface TokenAsset {
   name: string;
   image: string;
@@ -8,7 +15,16 @@ export interface TokenAsset {
   country?: string;
   city?: string;
   state?: string;
+  website?: string;
+  memo?: { memo?: string };
+  documents?: TokenDocument[];
   [key: string]: unknown;
+}
+
+export interface TokenCreator {
+  name: string;
+  image?: string;
+  slug?: string;
 }
 
 export interface GetEquityToken {
@@ -34,6 +50,11 @@ export interface GetEquityToken {
   min_trade: { buy: number; sell: number };
   max_trade: { buy: number; sell: number };
   raise_amount: number;
+  supply?: number;
+  total_raised?: number;
+  monthly_payout_enabled?: boolean;
+  co_sponsors?: string[];
+  creator?: TokenCreator;
   percentage: number;
   maturity: string;
   offering_status: string;
