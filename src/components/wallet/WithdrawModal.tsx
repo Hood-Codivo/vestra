@@ -1,10 +1,11 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ChevronDown, Loader2, X } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ChevronDown, Loader2, X } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { NIGERIAN_BANKS } from "../../data/nigerianBanks";
 import { useWithdrawWallet } from "../../hooks/useWithdrawWallet";
 import { ApiError } from "../../lib/http";
+import type { WithdrawalResult } from "../../lib/api/wallet";
 import { formatMoneyFull } from "../opportunities/tokenFormat";
 
 interface WithdrawModalProps {
@@ -15,9 +16,86 @@ interface WithdrawModalProps {
   onWithdrawn: () => void;
 }
 
-// Confirmed live against the real endpoint: it rejects anything below this
-// with "Cannot withdraw less than 10000 NGN".
-const MINIMUM_WITHDRAWAL = 10_000;
+function WithdrawalSuccess({
+  result,
+  onClose,
+}: {
+  result: WithdrawalResult;
+  onClose: () => void;
+}) {
+  const { bank, withdrawalRequest: request } = result;
+  const currency = request.currency || "NGN";
+  const rows = [
+    { label: "Sent to", value: bank.account_name },
+    { label: "Bank", value: bank.name },
+    { label: "Account number", value: bank.account_number },
+    { label: "Amount", value: formatMoneyFull(request.amount, currency) },
+    { label: "Fee", value: formatMoneyFull(request.fee, currency) },
+  ];
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute right-5 top-5 text-vestra-textDarkMuted transition-colors hover:text-vestra-textDark"
+      >
+        <X className="h-5 w-5" />
+      </button>
+
+      <div className="flex flex-col items-center text-center">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-vestra-teal/10 text-vestra-teal">
+          <CheckCircle2 className="h-7 w-7" />
+        </span>
+        <h2 className="mt-4 font-newsreader text-2xl text-vestra-textDark">
+          Withdrawal initiated
+        </h2>
+        <p className="mt-2 text-sm text-vestra-textDarkMuted">
+          Withdrawals can take up to 24 hours. Please be patient as we process
+          your withdrawal.
+        </p>
+      </div>
+
+      <div className="mt-6 divide-y divide-slate-100 rounded-2xl border border-slate-200 px-4">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="flex items-center justify-between gap-4 py-3 text-sm"
+          >
+            <span className="text-vestra-textDarkMuted">{row.label}</span>
+            <span className="text-right font-medium text-vestra-textDark">
+              {row.value}
+            </span>
+          </div>
+        ))}
+        <div className="flex items-center justify-between gap-4 py-3.5">
+          <span className="text-sm font-medium text-vestra-textDark">
+            You will receive
+          </span>
+          <span className="font-newsreader text-xl text-vestra-teal">
+            {formatMoneyFull(request.disburse_amount, currency)}
+          </span>
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-3 text-xs text-vestra-textDarkMuted">
+        <span className="truncate">Ref: {request.reference}</span>
+        <span className="shrink-0 rounded-full bg-orange-50 px-2.5 py-1 font-medium text-orange-600">
+          {request.status}
+        </span>
+      </div>
+
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-6 w-full rounded-2xl bg-vestra-sidebar py-4 text-base font-semibold text-white transition-colors hover:bg-vestra-sidebarDeep"
+      >
+        Close
+      </button>
+    </div>
+  );
+}
 
 export function WithdrawModal({
   isOpen,
@@ -30,11 +108,11 @@ export function WithdrawModal({
   const [bankName, setBankName] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [accountName, setAccountName] = useState("");
+  const [result, setResult] = useState<WithdrawalResult | null>(null);
   const withdrawMutation = useWithdrawWallet();
 
   const numAmount = Number(amount || "0");
-  const isAmountValid =
-    numAmount >= MINIMUM_WITHDRAWAL && numAmount <= availableBalance;
+  const isAmountValid = numAmount > 0 && numAmount <= availableBalance;
   const isAccountNumberValid = accountNumber.length === 10;
   const isValid =
     isAmountValid &&
@@ -51,6 +129,7 @@ export function WithdrawModal({
 
   const handleClose = () => {
     reset();
+    setResult(null);
     onClose();
   };
 
@@ -64,12 +143,6 @@ export function WithdrawModal({
     if (numAmount > availableBalance) {
       toast.error(
         `You only have ${formatMoneyFull(availableBalance, "NGN")} available.`,
-      );
-      return;
-    }
-    if (numAmount < MINIMUM_WITHDRAWAL) {
-      toast.error(
-        `Minimum withdrawal is ${formatMoneyFull(MINIMUM_WITHDRAWAL, "NGN")}.`,
       );
       return;
     }
@@ -91,10 +164,9 @@ export function WithdrawModal({
       },
       {
         onSuccess: (response) => {
-          toast.success(response.message);
+          setResult(response.data.data);
           reset();
           onWithdrawn();
-          onClose();
         },
         onError: (error) => {
           const message =
@@ -125,6 +197,10 @@ export function WithdrawModal({
             transition={{ duration: 0.15 }}
             className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl sm:p-8"
           >
+            {result ? (
+              <WithdrawalSuccess result={result} onClose={handleClose} />
+            ) : (
+              <>
             <div className="flex items-start justify-between">
               <div className="flex items-start gap-3">
                 <button
@@ -169,18 +245,9 @@ export function WithdrawModal({
                 }`}
               />
             </div>
-            {numAmount > availableBalance ? (
+            {numAmount > availableBalance && (
               <p className="mt-2 text-sm text-red-500">
                 Exceeds your available balance.
-              </p>
-            ) : numAmount > 0 && numAmount < MINIMUM_WITHDRAWAL ? (
-              <p className="mt-2 text-sm text-red-500">
-                Minimum withdrawal is{" "}
-                {formatMoneyFull(MINIMUM_WITHDRAWAL, "NGN")}.
-              </p>
-            ) : (
-              <p className="mt-2 text-sm text-vestra-textDarkMuted">
-                Minimum {formatMoneyFull(MINIMUM_WITHDRAWAL, "NGN")}.
               </p>
             )}
 
@@ -252,6 +319,8 @@ export function WithdrawModal({
                 "Withdraw"
               )}
             </button>
+              </>
+            )}
           </motion.div>
         </motion.div>
       )}

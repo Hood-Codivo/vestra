@@ -13,15 +13,6 @@ export function FeaturedTokenCard({ token, onInvest }: FeaturedTokenCardProps) {
 
   return (
     <div className="relative overflow-hidden rounded-3xl bg-vestra-sidebar p-6 md:p-10">
-      <div
-        className="pointer-events-none absolute -right-24 top-1/2 hidden h-[420px] w-[420px] -translate-y-1/2 rounded-full border border-white/10 sm:block"
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute -right-4 top-1/2 hidden h-[280px] w-[280px] -translate-y-1/2 rounded-full border border-white/10 sm:block"
-        aria-hidden
-      />
-
       <div className="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex max-w-xl gap-5">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white md:h-20 md:w-20">

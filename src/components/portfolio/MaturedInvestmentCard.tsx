@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import type { GetEquityMemberTokenBalance } from '../../lib/api/tokens'
+import { WITHDRAWALS_ENABLED, WITHDRAWALS_UNAVAILABLE_MESSAGE } from '../../lib/features'
 import { formatMoneyFull } from '../opportunities/tokenFormat'
 
 interface MaturedInvestmentCardProps {
@@ -56,7 +57,9 @@ export function MaturedInvestmentCard({ token, index, onReinvest, onWithdraw }: 
         <button
           type="button"
           onClick={onWithdraw}
-          className="rounded-lg border border-slate-200 py-2 text-sm font-medium text-vestra-textDark transition-colors hover:bg-slate-50"
+          disabled={!WITHDRAWALS_ENABLED}
+          title={WITHDRAWALS_ENABLED ? undefined : WITHDRAWALS_UNAVAILABLE_MESSAGE}
+          className="rounded-lg border border-slate-200 py-2 text-sm font-medium text-vestra-textDark transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent"
         >
           Withdraw
         </button>

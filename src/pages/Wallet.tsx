@@ -11,6 +11,7 @@ import { WithdrawModal } from '../components/wallet/WithdrawModal'
 import { useAuth } from '../context/AuthContext'
 import { useMemberBalance } from '../hooks/useMemberBalance'
 import { useTransactions } from '../hooks/useTransactions'
+import { WITHDRAWALS_ENABLED } from '../lib/features'
 import type { FundWalletResponse } from '../lib/api/wallet'
 import { ApiError } from '../lib/http'
 
@@ -130,13 +131,15 @@ export function Wallet() {
         onClose={() => setIsBankModalOpen(false)}
       />
 
-      <WithdrawModal
-        isOpen={isWithdrawModalOpen}
-        memberId={memberId}
-        availableBalance={balance}
-        onClose={() => setIsWithdrawModalOpen(false)}
-        onWithdrawn={handleWithdrawn}
-      />
+      {WITHDRAWALS_ENABLED && (
+        <WithdrawModal
+          isOpen={isWithdrawModalOpen}
+          memberId={memberId}
+          availableBalance={balance}
+          onClose={() => setIsWithdrawModalOpen(false)}
+          onWithdrawn={handleWithdrawn}
+        />
+      )}
     </DashboardLayout>
   )
 }
