@@ -31,22 +31,15 @@ export function DashboardTopbar({
           </h1>
         )}
         {subtitle && (
-          <p className="mt-1 truncate text-xs text-vestra-textDarkMuted sm:text-sm">{subtitle}</p>
+          <p className="mt-1 truncate text-xs text-vestra-textDarkMuted sm:text-sm">
+            {subtitle}
+          </p>
         )}
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
         {actions ?? (
           <>
-            <div className="relative hidden sm:block">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-vestra-textDarkMuted" />
-              <input
-                type="search"
-                placeholder="Search investments..."
-                className="w-56 rounded-xl border border-[#0F2D2608] bg-[#0F2D2608] py-2.5 pl-9 pr-3 text-sm text-vestra-textDark placeholder:text-vestra-textDarkMuted focus:border-vestra-accent focus:outline-none focus:ring-1 focus:ring-vestra-accent lg:w-72"
-              />
-            </div>
-
             <button
               type="button"
               aria-label="Notifications"

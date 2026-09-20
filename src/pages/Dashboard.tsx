@@ -3,10 +3,9 @@ import { useState } from 'react'
 import { AllocationDonut } from '../components/dashboard/AllocationDonut'
 import { KycStatusBanner } from '../components/dashboard/KycStatusBanner'
 import { dashboardMetricsList } from '../components/dashboard/dashboardStats'
-import { recentActivity } from '../components/dashboard/dashboardMetrics'
+import { NowRaisingSection } from '../components/dashboard/NowRaisingSection'
 import { PerformanceChart } from '../components/dashboard/PerformanceChart'
 import { QuickActions } from '../components/dashboard/QuickActions'
-import { RecentTransactionsCard } from '../components/dashboard/RecentTransactionsCard'
 import { SummaryStatCard } from '../components/dashboard/SummaryStatCard'
 import { UpcomingMaturitiesCard } from '../components/dashboard/UpcomingMaturitiesCard'
 import { DashboardLayout } from '../components/DashboardLayout'
@@ -56,7 +55,6 @@ export function Dashboard() {
   const holdings = (memberTokensQuery.data?.data.data ?? []).filter((t) => Number(t.balance) > 0)
 
   const stats = dashboardMetricsList(orders, holdings, walletBalance)
-  const activity = recentActivity(orders, transactions)
 
   return (
     <DashboardLayout
@@ -123,7 +121,7 @@ export function Dashboard() {
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
               <div className="lg:col-span-2">
-                <RecentTransactionsCard items={activity} />
+                <NowRaisingSection />
               </div>
               <UpcomingMaturitiesCard orders={orders} />
             </div>

@@ -8,7 +8,6 @@ import { portfolioStats } from '../components/portfolio/portfolioStats'
 import { SellTokenModal } from '../components/portfolio/SellTokenModal'
 import { SummaryStatCard } from '../components/dashboard/SummaryStatCard'
 import { DashboardLayout } from '../components/DashboardLayout'
-import { TokenDetailsModal } from '../components/opportunities/TokenDetailsModal'
 import { useAuth } from '../context/AuthContext'
 import { useMemberBalance } from '../hooks/useMemberBalance'
 import { useMemberTokens } from '../hooks/useMemberTokens'
@@ -21,7 +20,6 @@ export function Portfolio() {
   const { user } = useAuth()
   const memberId = user?.getEquityMemberId
   const [sellToken, setSellToken] = useState<GetEquityMemberTokenBalance | null>(null)
-  const [detailsToken, setDetailsToken] = useState<GetEquityMemberTokenBalance | null>(null)
 
   const ordersQuery = useOrders(memberId, 1)
   const balanceQuery = useMemberBalance(memberId)
@@ -55,6 +53,8 @@ export function Portfolio() {
 
   const handleWithdraw = () => navigate('/wallet')
 
+  const isRefreshing = ordersQuery.isFetching || balanceQuery.isFetching || memberTokensQuery.isFetching
+
   const refetchAll = () => {
     ordersQuery.refetch()
     balanceQuery.refetch()
@@ -78,10 +78,11 @@ export function Portfolio() {
             <button
               type="button"
               onClick={refetchAll}
-              className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-vestra-textDark transition-colors hover:bg-slate-50"
+              disabled={isRefreshing}
+              className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-vestra-textDark transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <RefreshCw className="h-4 w-4" />
-              Refresh
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              {isRefreshing ? 'Refreshing...' : 'Refresh'}
             </button>
             <button
               type="button"
@@ -173,7 +174,7 @@ export function Portfolio() {
                       token={token}
                       purchaseDate={firstPurchaseDate(orders, token._id)}
                       index={i}
-                      onViewDetails={() => setDetailsToken(token)}
+                      onViewDetails={() => navigate(`/assets/${token._id}`, { state: { token } })}
                       onSell={() => setSellToken(token)}
                     />
                   ))}
@@ -215,7 +216,6 @@ export function Portfolio() {
         }}
       />
 
-      <TokenDetailsModal token={detailsToken} onClose={() => setDetailsToken(null)} />
     </DashboardLayout>
   )
 }

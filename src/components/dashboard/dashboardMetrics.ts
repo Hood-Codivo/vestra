@@ -59,57 +59,6 @@ export interface UpcomingMaturity {
   currency: string
 }
 
-export interface RecentActivityItem {
-  id: string
-  title: string
-  subtitle: string
-  amount: number
-  currency: string
-  isCredit: boolean
-  status: string
-  createdAt: string
-}
-
-// Merges real Buy/Sell orders (which carry a true price x units currency
-// value) with real DEPOSIT transactions (which carry the naira amount
-// directly). PURCHASE/SALE rows from /transactions/me are skipped here since
-// that endpoint only stores their raw unit count, not a currency value -
-// orders already cover the same events with a real valuation.
-export function recentActivity(
-  orders: GetEquityOrder[],
-  transactions: GetEquityTransaction[],
-): RecentActivityItem[] {
-  const fromOrders: RecentActivityItem[] = orders
-    .filter((o) => o.token)
-    .map((o) => ({
-      id: o._id,
-      title: o.token.name,
-      subtitle: o.type === 'Buy' ? 'Investment' : 'Sale',
-      amount: orderValue(o),
-      currency: o.currency,
-      isCredit: true,
-      status: o.status,
-      createdAt: o.createdAt,
-    }))
-
-  const fromDeposits: RecentActivityItem[] = transactions
-    .filter((tx) => tx.type === 'DEPOSIT')
-    .map((tx) => ({
-      id: tx._id,
-      title: 'Wallet Funding',
-      subtitle: 'Deposit',
-      amount: tx.amount,
-      currency: tx.currency,
-      isCredit: true,
-      status: tx.status,
-      createdAt: tx.createdAt,
-    }))
-
-  return [...fromOrders, ...fromDeposits].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-  )
-}
-
 export function upcomingMaturities(orders: GetEquityOrder[]): UpcomingMaturity[] {
   const now = Date.now()
   return orders

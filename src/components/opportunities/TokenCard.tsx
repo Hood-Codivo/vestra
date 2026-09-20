@@ -17,7 +17,12 @@ interface TokenCardProps {
   onViewDetails: () => void;
 }
 
-export function TokenCard({ token, index, onInvest, onViewDetails }: TokenCardProps) {
+export function TokenCard({
+  token,
+  index,
+  onInvest,
+  onViewDetails,
+}: TokenCardProps) {
   const yieldValue = tokenYield(token);
   const pricePerUnit = token.price?.buy || 1;
   const minimumUnits = (token.min_trade?.buy ?? 0) / pricePerUnit;
@@ -111,7 +116,10 @@ export function TokenCard({ token, index, onInvest, onViewDetails }: TokenCardPr
           <p className="mt-3 text-sm text-vestra-textDarkMuted">
             Minimum buys{" "}
             <span className="font-medium text-vestra-textDark">
-              {minimumUnits.toLocaleString("en-US", { maximumFractionDigits: 2 })} units
+              {minimumUnits.toLocaleString("en-US", {
+                maximumFractionDigits: 2,
+              })}{" "}
+              units
             </span>
           </p>
         </div>
@@ -134,7 +142,7 @@ export function TokenCard({ token, index, onInvest, onViewDetails }: TokenCardPr
         <div className="mt-5 flex gap-3">
           <button
             type="button"
-            onClick={onInvest}
+            onClick={onViewDetails}
             className="flex-1 rounded-lg bg-vestra-sidebar py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep"
           >
             Invest Now

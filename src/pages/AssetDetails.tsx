@@ -47,17 +47,37 @@ function isHttpUrl(value: string | undefined): value is string {
   return Boolean(value) && /^https?:\/\//i.test(value as string);
 }
 
-function DetailRow({ label, children }: { label: string; children: ReactNode }) {
+function DetailRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex items-start justify-between gap-4 py-2.5 text-sm">
       <span className="shrink-0 text-vestra-textDarkMuted">{label}</span>
-      <span className="text-right font-medium text-vestra-textDark">{children}</span>
+      <span className="text-right font-medium text-vestra-textDark">
+        {children}
+      </span>
     </div>
   );
 }
 
-function Pill({ className, children }: { className: string; children: ReactNode }) {
-  return <span className={`inline-block rounded-md px-2.5 py-0.5 text-xs font-medium ${className}`}>{children}</span>;
+function Pill({
+  className,
+  children,
+}: {
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={`inline-block rounded-md px-2.5 py-0.5 text-xs font-medium ${className}`}
+    >
+      {children}
+    </span>
+  );
 }
 
 function BackToOpportunities() {
@@ -80,11 +100,21 @@ export function AssetDetails() {
   const [activeTab, setActiveTab] = useState<TabId>("about");
 
   const location = useLocation();
-  const passedToken = (location.state as { token?: GetEquityToken } | null)?.token;
+  const passedToken = (location.state as { token?: GetEquityToken } | null)
+    ?.token;
   const hasPassedToken = passedToken?._id === id;
 
   const lookup = useTokenById(id);
-  const token = hasPassedToken ? passedToken : lookup.token;
+  // A holding opened from Portfolio may not carry every offering field (memo,
+  // documents, raised amount), so fill any gaps from the public listing when
+  // the token is in it; fields only the holding has are kept.
+  const token = useMemo(
+    () =>
+      hasPassedToken
+        ? ({ ...passedToken, ...lookup.token } as GetEquityToken)
+        : lookup.token,
+    [hasPassedToken, passedToken, lookup.token],
+  );
   const isLoading = hasPassedToken ? false : lookup.isLoading;
   const isError = hasPassedToken ? false : lookup.isError;
   const notFound = hasPassedToken ? false : lookup.notFound;
@@ -113,7 +143,9 @@ export function AssetDetails() {
           <BackToOpportunities />
           <div className="rounded-2xl border border-red-100 bg-red-50 p-8 text-center">
             <AlertTriangle className="mx-auto h-8 w-8 text-red-400" />
-            <p className="mt-3 text-sm text-red-600">We couldn&apos;t load this investment. Please try again.</p>
+            <p className="mt-3 text-sm text-red-600">
+              We couldn&apos;t load this investment. Please try again.
+            </p>
             <button
               type="button"
               onClick={() => refetch()}
@@ -133,9 +165,12 @@ export function AssetDetails() {
         <div className="mx-auto max-w-6xl space-y-6 pb-16">
           <BackToOpportunities />
           <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center">
-            <h2 className="font-newsreader text-2xl text-vestra-textDark">Investment Not Found</h2>
+            <h2 className="font-newsreader text-2xl text-vestra-textDark">
+              Investment Not Found
+            </h2>
             <p className="mt-3 text-sm text-vestra-textDarkMuted">
-              This investment isn&apos;t in the current listing. It may have closed, or the link may be out of date.
+              This investment isn&apos;t in the current listing. It may have
+              closed, or the link may be out of date.
             </p>
             <Link
               to="/assets"
@@ -153,46 +188,73 @@ export function AssetDetails() {
   const currency = token.currency;
   const raised = tokenRaised(token);
   const progress = tokenProgress(token);
-  const documents = (token.asset?.documents ?? []).filter((doc) => isHttpUrl(doc.url));
+  const documents = (token.asset?.documents ?? []).filter((doc) =>
+    isHttpUrl(doc.url),
+  );
   const about = token.asset?.about?.trim();
   const website = isHttpUrl(token.asset?.website) ? token.asset.website : null;
-  const holding = memberTokensQuery.data?.data.data.find((t) => t._id === token._id);
+  const holding = memberTokensQuery.data?.data.data.find(
+    (t) => t._id === token._id,
+  );
   const position = memberTokensQuery.isLoading
     ? "—"
-    : Number(holding?.balance ?? 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    : Number(holding?.balance ?? 0).toLocaleString("en-US", {
+        maximumFractionDigits: 2,
+      });
   const coSponsors = token.co_sponsors ?? [];
-  const showMonthlyPayout = Boolean(token.monthly_payout_enabled) && token.monthly_interest > 0;
+  const showMonthlyPayout =
+    Boolean(token.monthly_payout_enabled) && token.monthly_interest > 0;
 
   const stats = [
-    { label: "Raise Amount", value: formatMoneyFull(token.raise_amount, currency) },
+    {
+      label: "Raise Amount",
+      value: formatMoneyFull(token.raise_amount, currency),
+    },
     { label: "Interest Rate", value: `${tokenYield(token)}%`, suffix: "p.a." },
     { label: "Investment Period", value: `${token.tenor} days` },
   ];
 
   const tabs: { id: TabId; label: string; icon: typeof Info }[] = [
     { id: "about", label: "About", icon: Info },
-    ...(memoHtml ? [{ id: "memo" as const, label: "Investment Memo", icon: ScrollText }] : []),
-    ...(documents.length > 0 ? [{ id: "documents" as const, label: "Supporting Documents", icon: FileText }] : []),
+    ...(memoHtml
+      ? [{ id: "memo" as const, label: "Investment Memo", icon: ScrollText }]
+      : []),
+    ...(documents.length > 0
+      ? [
+          {
+            id: "documents" as const,
+            label: "Supporting Documents",
+            icon: FileText,
+          },
+        ]
+      : []),
   ];
 
   const investNow = () => navigate(`/invest/${token._id}`);
+  const goBack = () => (hasPassedToken ? navigate(-1) : navigate("/assets"));
 
   return (
     <DashboardLayout>
       <div className="mx-auto max-w-6xl space-y-6 pb-16">
         <nav className="flex items-center gap-3 text-sm">
-          <Link
-            to="/assets"
-            aria-label="Back to Investment Opportunities"
+          <button
+            type="button"
+            onClick={goBack}
+            aria-label="Go back"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-vestra-textDark transition-colors hover:bg-slate-200"
           >
             <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <Link to="/assets" className="text-vestra-textDarkMuted transition-colors hover:text-vestra-textDark">
+          </button>
+          <Link
+            to="/assets"
+            className="text-vestra-textDarkMuted transition-colors hover:text-vestra-textDark"
+          >
             Invest
           </Link>
           <span className="text-vestra-textDarkMuted">/</span>
-          <span className="truncate font-medium text-vestra-textDark">{token.name}</span>
+          <span className="truncate font-medium text-vestra-textDark">
+            {token.name}
+          </span>
         </nav>
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
@@ -218,7 +280,9 @@ export function AssetDetails() {
                   <span className="rounded-md bg-slate-100 px-2.5 py-1 text-sm font-medium text-vestra-textDark">
                     {token.asset?.industry ?? token.investment_category}
                   </span>
-                  <span className={`rounded-md px-2.5 py-1 text-sm font-medium ${tokenStatusStyles[status]}`}>
+                  <span
+                    className={`rounded-md px-2.5 py-1 text-sm font-medium ${tokenStatusStyles[status]}`}
+                  >
                     {status}
                   </span>
                   <span className="inline-flex items-center gap-1.5 px-1 text-sm text-vestra-textDarkMuted">
@@ -253,11 +317,18 @@ export function AssetDetails() {
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {stats.map((stat) => (
-            <div key={stat.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
               <p className="text-sm text-vestra-textDarkMuted">{stat.label}</p>
               <p className="mt-2 font-newsreader text-2xl text-vestra-textDark">
                 {stat.value}
-                {stat.suffix && <span className="ml-1.5 font-inter text-sm text-vestra-textDarkMuted">{stat.suffix}</span>}
+                {stat.suffix && (
+                  <span className="ml-1.5 font-inter text-sm text-vestra-textDarkMuted">
+                    {stat.suffix}
+                  </span>
+                )}
               </p>
             </div>
           ))}
@@ -278,10 +349,15 @@ export function AssetDetails() {
                 of {formatMoneyFull(token.raise_amount, currency)}
               </span>
             </p>
-            <span className="font-inter text-sm font-medium text-vestra-teal">{progress.toFixed(1)}%</span>
+            <span className="font-inter text-sm font-medium text-vestra-teal">
+              {progress.toFixed(1)}%
+            </span>
           </div>
           <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-            <div style={{ width: `${progress}%` }} className="h-full rounded-full bg-vestra-teal" />
+            <div
+              style={{ width: `${progress}%` }}
+              className="h-full rounded-full bg-vestra-teal"
+            />
           </div>
           <p className="mt-3 text-sm text-vestra-textDarkMuted">
             {formatMoneyFull(raised, currency)} raised
@@ -292,7 +368,10 @@ export function AssetDetails() {
 
         <div className="grid gap-6 lg:grid-cols-3">
           <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-2">
-            <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 p-2">
+            <div
+              role="tablist"
+              className="flex gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 p-2"
+            >
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -324,7 +403,10 @@ export function AssetDetails() {
               )}
 
               {activeTab === "memo" && memoHtml && (
-                <div className={memoClasses} dangerouslySetInnerHTML={{ __html: memoHtml }} />
+                <div
+                  className={memoClasses}
+                  dangerouslySetInnerHTML={{ __html: memoHtml }}
+                />
               )}
 
               {activeTab === "documents" && (
@@ -352,46 +434,66 @@ export function AssetDetails() {
 
           <aside className="space-y-6">
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-              <h2 className="font-newsreader text-xl text-vestra-textDark">Order Availability</h2>
+              <h2 className="font-newsreader text-xl text-vestra-textDark">
+                Order Availability
+              </h2>
               <div className="mt-3 border-t border-slate-100">
                 <DetailRow label="Available to Buy">
-                  <span className="text-vestra-teal">{formatMoneyFull(tokenAvailable(token), currency)}</span>
+                  <span className="text-vestra-teal">
+                    {formatMoneyFull(tokenAvailable(token), currency)}
+                  </span>
                 </DetailRow>
               </div>
             </section>
 
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
-              <h2 className="font-newsreader text-xl text-vestra-textDark">Investment Details</h2>
+              <h2 className="font-newsreader text-xl text-vestra-textDark">
+                Investment Details
+              </h2>
               <div className="mt-3 divide-y divide-slate-100 border-t border-slate-100">
-                {token.asset?.industry && <DetailRow label="Industry">{token.asset.industry}</DetailRow>}
+                {token.asset?.industry && (
+                  <DetailRow label="Industry">{token.asset.industry}</DetailRow>
+                )}
                 <DetailRow label="Investment Type">
-                  <Pill className="bg-slate-100 text-vestra-textDark">{token.investment_type}</Pill>
+                  <Pill className="bg-slate-100 text-vestra-textDark">
+                    {token.investment_type}
+                  </Pill>
                 </DetailRow>
                 <DetailRow label="Risk Level">
-                  <Pill className={riskStyles[token.risk?.toLowerCase()] ?? "bg-slate-100 text-vestra-textDark"}>
+                  <Pill
+                    className={
+                      riskStyles[token.risk?.toLowerCase()] ??
+                      "bg-slate-100 text-vestra-textDark"
+                    }
+                  >
                     {token.risk}
                   </Pill>
                 </DetailRow>
                 <DetailRow label="Country">{token.country}</DetailRow>
-                {coSponsors.length > 0 && <DetailRow label="Co-sponsors">{coSponsors.join(", ")}</DetailRow>}
-                <DetailRow label="Payout Frequency">{token.payout_frequency}</DetailRow>
-                {showMonthlyPayout && (
-                  <DetailRow label="Monthly Payout Option">{token.monthly_interest.toFixed(2)}% per annum</DetailRow>
+                {coSponsors.length > 0 && (
+                  <DetailRow label="Co-sponsors">
+                    {coSponsors.join(", ")}
+                  </DetailRow>
                 )}
-                <DetailRow label="Maturity Date">{formatDayMonthYear(token.maturity)}</DetailRow>
+                <DetailRow label="Payout Frequency">
+                  {token.payout_frequency}
+                </DetailRow>
+                {showMonthlyPayout && (
+                  <DetailRow label="Monthly Payout Option">
+                    {token.monthly_interest.toFixed(2)}% per annum
+                  </DetailRow>
+                )}
+                <DetailRow label="Maturity Date">
+                  {formatDayMonthYear(token.maturity)}
+                </DetailRow>
                 <DetailRow label="Currency">{currencyName(currency)}</DetailRow>
               </div>
 
               <div className="mt-2 rounded-lg bg-slate-50 px-3 text-vestra-textDark">
-                <DetailRow label="Minimum Investment">{formatMoneyFull(token.min_trade?.buy ?? 0, currency)}</DetailRow>
+                <DetailRow label="Minimum Investment">
+                  {formatMoneyFull(token.min_trade?.buy ?? 0, currency)}
+                </DetailRow>
               </div>
-
-              {token.creator?.name && (
-                <div className="mt-5 border-t border-slate-100 pt-4">
-                  <p className="text-sm text-vestra-textDarkMuted">Provided by</p>
-                  <p className="mt-1 text-sm font-medium text-vestra-accent">{token.creator.name}</p>
-                </div>
-              )}
             </section>
 
             <button

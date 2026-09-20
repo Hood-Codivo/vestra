@@ -89,6 +89,10 @@ export function getTokens(page = 1) {
   return apiGet<GetEquityTokensResponse>(`/getequity/tokens?page=${page}`);
 }
 
+export function getRaisingTokens() {
+  return apiGet<GetEquityTokensResponse>(`/getequity/tokens/raising`);
+}
+
 // A member's real token balance - the authoritative source for what they
 // currently hold and its live value/earnings (GetEquity's ledger), unlike
 // deriving holdings by summing buy/sell orders client-side.
