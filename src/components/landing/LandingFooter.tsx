@@ -21,12 +21,12 @@ export function LandingFooter() {
                 </p>
                 <ul className="mt-5 space-y-3">
                   {links.map((link) => (
-                    <li key={link}>
+                    <li key={link.label}>
                       <a
                         className="text-sm text-white/60 transition-colors duration-200 hover:text-white"
-                        href="#"
+                        href={link.href}
                       >
-                        {link}
+                        {link.label}
                       </a>
                     </li>
                   ))}

@@ -112,13 +112,33 @@ export const faqs = [
   },
 ];
 
-export const footerLinks = {
+export interface FooterLink {
+  label: string;
+  href: string;
+}
+
+// "#" means the page or section for that link doesn't exist yet.
+export const footerLinks: Record<string, FooterLink[]> = {
   Products: [
-    "Treasury Bills",
-    "Government Bonds",
-    "Eurobonds",
-    "Commercial Paper",
+    { label: "Treasury Bills", href: "#assets" },
+    { label: "Government Bonds", href: "#assets" },
+    { label: "Stocks", href: "#assets" },
+    { label: "Commercial Paper", href: "#assets" },
   ],
-  Company: ["About", "Security", "Careers", "Press"],
-  Support: ["FAQs", "Contact Us", "Terms", "Privacy"],
+  Company: [
+    { label: "About", href: "#about" },
+    { label: "Security", href: "#security" },
+  ],
+  Support: [
+    {
+      label: "AML",
+      href: "https://vestra-2.gitbook.io/vestra-docs/anti-money-laundering-policy/vestra-digital-technology-limited-anti-money-laundering-aml-and-countering-the-financing-of-terror",
+    },
+    { label: "Contact Us", href: "" },
+    { label: "Terms", href: "https://vestra-2.gitbook.io/vestra-docs" },
+    {
+      label: "Privacy",
+      href: "https://vestra-2.gitbook.io/vestra-docs/data-privacy-policy/data-privay-policy",
+    },
+  ],
 };

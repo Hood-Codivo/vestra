@@ -2,7 +2,7 @@ import barrier from "../../assets/image/barrier.jpg";
 
 export function WhyVestra() {
   return (
-    <section className="grid bg-[#F6F3EC] lg:grid-cols-2">
+    <section className="grid bg-[#F6F3EC] lg:grid-cols-2" id="about">
       <div className="relative min-h-[26rem] overflow-hidden lg:min-h-[34rem]">
         <img alt="" className="h-full w-full object-cover" src={barrier} />
         <div
