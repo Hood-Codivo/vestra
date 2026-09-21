@@ -18,7 +18,7 @@ export function CTASection() {
               through government-backed instruments.
             </p>
           </div>
-          {/* <div className="flex flex-shrink-0 flex-wrap gap-4">
+          <div className="flex flex-shrink-0 flex-wrap gap-4">
             <Link
               className="inline-flex min-h-14 items-center gap-3 rounded-lg bg-[#0A3D35] px-6 font-semibold text-[#FFFFFF] transition-colors duration-200 hover:bg-white"
               to={isAuthenticated ? "/dashboard" : "/onboarding"}
@@ -32,7 +32,7 @@ export function CTASection() {
             >
               Talk to an Advisor
             </a>
-          </div> */}
+          </div>
         </div>
       </div>
     </section>

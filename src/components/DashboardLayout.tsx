@@ -20,7 +20,7 @@ export function DashboardLayout({
   banner,
 }: DashboardLayoutProps) {
   return (
-    <div className="min-h-screen bg-vestra-cream text-vestra-textDark flex">
+    <div className="min-h-screen min-h-dvh bg-vestra-cream text-vestra-textDark flex">
       <Sidebar />
       <main className="dashboard-shell flex-1 md:ml-64 relative min-w-0">
         {banner}

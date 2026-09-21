@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { createPortal } from "react-dom";
 import { Check, Clock, Copy, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext";
@@ -135,7 +136,7 @@ export function BankTransferModal({
     ? `VESTRA Digital Technologies Limited`.toUpperCase()
     : "VESTRA";
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && funding && (
         <motion.div
@@ -201,7 +202,7 @@ export function BankTransferModal({
                 />
                 <CopyRow
                   label="Amount (exact)"
-                  value={formatMoneyFull(funding.amountToPay, funding.currency)}
+                  value={funding.amountToPay.toString()}
                   valueClass="text-vestra-teal"
                   copyable
                   copiedValue={copiedValue}
@@ -233,6 +234,7 @@ export function BankTransferModal({
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

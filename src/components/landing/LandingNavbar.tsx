@@ -28,7 +28,7 @@ export function LandingNavbar() {
           aria-label="Vestra home"
           className="p-2 flex items-center gap-3"
         >
-          <img src={Logo} className="h-5 w-auto" alt="Vestra Logo" />
+          <img src={Logo} className="h-7 w-auto" alt="Vestra Logo" />
         </Link>
 
         <div className="hidden items-center gap-7 md:flex">
@@ -42,7 +42,7 @@ export function LandingNavbar() {
             </a>
           ))}
         </div>
-        {/* <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4">
           <Link
             className="hidden text-sm font-medium text-white/80 transition-colors duration-200 hover:text-white sm:inline-flex"
             to={isAuthenticated ? "/dashboard" : "/login"}
@@ -67,7 +67,7 @@ export function LandingNavbar() {
               <ArrowRight aria-hidden="true" size={14} strokeWidth={2.4} />
             </Link>
           )}
-        </div> */}
+        </div>
       </nav>
     </div>
   );

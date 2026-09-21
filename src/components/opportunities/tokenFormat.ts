@@ -9,8 +9,10 @@ const currencySymbols: Record<string, string> = {
 
 export function formatMoney(amount: number, currency: string) {
   const symbol = currencySymbols[currency] ?? `${currency} `;
-  if (amount >= 1_000_000) return `${symbol}${(amount / 1_000_000).toFixed(amount % 1_000_000 === 0 ? 0 : 1)}M`;
-  if (amount >= 1_000) return `${symbol}${(amount / 1_000).toFixed(amount % 1_000 === 0 ? 0 : 1)}K`;
+  if (amount >= 1_000_000)
+    return `${symbol}${(amount / 1_000_000).toFixed(amount % 1_000_000 === 0 ? 0 : 1)}M`;
+  if (amount >= 1_000)
+    return `${symbol}${(amount / 1_000).toFixed(amount % 1_000 === 0 ? 0 : 1)}K`;
   return `${symbol}${amount.toLocaleString("en-US")}`;
 }
 
@@ -22,10 +24,20 @@ export function formatMoneyFull(amount: number, currency: string) {
   return `${sign}${symbol}${Math.abs(amount).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 }
 
+// Exact to the kobo - for prices and fees that must match what the wallet is
+// actually charged (e.g. a 1% fee on ₦10,001.25 is ₦100.01, not ₦100).
+export function formatMoneyExact(amount: number, currency: string) {
+  const symbol = currencySymbols[currency] ?? `${currency} `;
+  const sign = amount < 0 ? "-" : "";
+  return `${sign}${symbol}${Math.abs(amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
 export function formatTenor(days: number) {
   if (days >= 365) {
     const years = days / 365;
-    return years === 1 ? "1 year" : `${years % 1 === 0 ? years : years.toFixed(1)} years`;
+    return years === 1
+      ? "1 year"
+      : `${years % 1 === 0 ? years : years.toFixed(1)} years`;
   }
   if (days >= 30) {
     const months = Math.round(days / 30);
@@ -37,7 +49,11 @@ export function formatTenor(days: number) {
 export function formatDate(iso: string) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
 }
 
 export type TokenStatus = "Open" | "Closing Soon" | "Closed";
@@ -74,11 +90,17 @@ export function tokenRaised(token: GetEquityToken) {
 
 export function tokenProgress(token: GetEquityToken) {
   if (!token.raise_amount || token.raise_amount <= 0) return 0;
-  return Math.min(100, Math.max(0, (tokenRaised(token) / token.raise_amount) * 100));
+  return Math.min(
+    100,
+    Math.max(0, (tokenRaised(token) / token.raise_amount) * 100),
+  );
 }
 
 export function tokenAvailable(token: GetEquityToken) {
-  const remainingUnits = Math.max(0, (token.supply ?? 0) - (token.total_raised ?? 0));
+  const remainingUnits = Math.max(
+    0,
+    (token.supply ?? 0) - (token.total_raised ?? 0),
+  );
   return remainingUnits * token.price.buy;
 }
 

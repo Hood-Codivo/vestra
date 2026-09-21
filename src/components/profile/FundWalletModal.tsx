@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
+import { createPortal } from 'react-dom'
 import { ArrowLeft, Loader2, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -56,7 +57,7 @@ export function FundWalletModal({ isOpen, memberId, onClose, onFunded }: FundWal
     )
   }
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -144,6 +145,7 @@ export function FundWalletModal({ isOpen, memberId, onClose, onFunded }: FundWal
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   )
 }

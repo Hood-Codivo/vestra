@@ -11,16 +11,27 @@ import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   formatDate,
-  formatMoneyFull,
+  formatMoneyExact,
   formatTenor,
   tokenYield,
 } from "../components/opportunities/tokenFormat";
+import { DashboardLayout } from "../components/DashboardLayout";
 import { useAuth } from "../context/AuthContext";
 import { useBuyToken } from "../hooks/useBuyToken";
 import { useTokenById } from "../hooks/useTokenById";
 import { ApiError } from "../lib/http";
 
-const steps = ["Amount", "Review", "Submitted"];
+const steps = ["Units", "Review", "Submitted"];
+
+function formatUnits(value: number) {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
+}
+
+// Fees are a percentage of the units, so they can need more decimals than the
+// 2 that a bought quantity is entered in (2% of 19.05 units is 0.381 units).
+function formatFeeUnits(value: number) {
+  return value.toLocaleString("en-US", { maximumFractionDigits: 4 });
+}
 
 export function InvestFlow() {
   const { id } = useParams();
@@ -28,61 +39,75 @@ export function InvestFlow() {
   const { user } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
   const { token, isLoading, isError, notFound, refetch } = useTokenById(id);
-  const [amount, setAmount] = useState("");
+  const [unitsInput, setUnitsInput] = useState("");
   const [orderMessage, setOrderMessage] = useState("");
   const buyTokenMutation = useBuyToken();
 
   if (isLoading) {
     return (
-      <div className="dashboard-shell flex min-h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="h-8 w-8 animate-spin text-vestra-textDarkMuted" />
-      </div>
+      <DashboardLayout title="Invest">
+        <div className="flex items-center justify-center py-32">
+          <Loader2 className="h-8 w-8 animate-spin text-vestra-textDarkMuted" />
+        </div>
+      </DashboardLayout>
     );
   }
 
   if (isError || notFound || !token) {
     return (
-      <div className="dashboard-shell flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 p-6 text-center">
-        <AlertTriangle className="h-8 w-8 text-red-400" />
-        <p className="text-vestra-textDarkMuted">
-          {isError
-            ? "We couldn't load this investment. Please try again."
-            : "This investment isn't in the current listing. It may have closed, or the link may be out of date."}
-        </p>
-        {isError ? (
-          <button
-            onClick={() => refetch()}
-            className="rounded-full bg-vestra-accent px-6 py-2.5 font-medium text-white transition-colors hover:bg-vestra-accentHover"
-          >
-            Try again
-          </button>
-        ) : (
-          <button
-            onClick={() => navigate("/assets")}
-            className="rounded-full bg-vestra-accent px-6 py-2.5 font-medium text-white transition-colors hover:bg-vestra-accentHover"
-          >
-            Browse Assets
-          </button>
-        )}
-      </div>
+      <DashboardLayout title="Invest">
+        <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
+          <AlertTriangle className="h-8 w-8 text-red-400" />
+          <p className="text-vestra-textDarkMuted">
+            {isError
+              ? "We couldn't load this investment. Please try again."
+              : "This investment isn't in the current listing. It may have closed, or the link may be out of date."}
+          </p>
+          {isError ? (
+            <button
+              onClick={() => refetch()}
+              className="rounded-full bg-vestra-accent px-6 py-2.5 font-medium text-white transition-colors hover:bg-vestra-accentHover"
+            >
+              Try again
+            </button>
+          ) : (
+            <button
+              onClick={() => navigate("/assets")}
+              className="rounded-full bg-vestra-accent px-6 py-2.5 font-medium text-white transition-colors hover:bg-vestra-accentHover"
+            >
+              Browse Assets
+            </button>
+          )}
+        </div>
+      </DashboardLayout>
     );
   }
 
-  const minInvestment = token.min_trade?.buy ?? 0;
-  const maxInvestment = token.max_trade?.buy ?? Infinity;
-  const yieldRate = tokenYield(token) / 100;
-  const numAmount = Number(amount || "0");
-  const isAmountValid =
-    numAmount >= minInvestment && numAmount <= maxInvestment;
-  // The buy endpoint's "amount" is a unit count, not a currency value (confirmed live:
-  // sending amount=10000 against a ₦25/unit token demanded a ₦255,000 balance, i.e.
-  // 10,000 units x ~₦25.5 after fees). Convert the naira principal the user enters into
-  // units at the token's current buy price before submitting.
+  // The buy endpoint's "amount" is a unit count, so the user enters units directly.
+  // Everything else is derived from that: price = units x unit price, and the fee is
+  // the token's buy_fee percent of that price.
   const pricePerUnit = token.price?.buy || 1;
-  const unitsToBuy = numAmount / pricePerUnit;
+  const yieldRate = tokenYield(token) / 100;
+  const numUnits = Number(unitsInput || "0");
+  // No minimum or maximum is enforced here: any positive unit count is sent as
+  // entered and the backend responds if it is outside the allowed range.
+  const isAmountValid = numUnits > 0;
+  const principal = numUnits * pricePerUnit;
   const buyFeePercent = token.buy_fee ?? 0;
-  const buyFeeAmount = numAmount * (buyFeePercent / 100);
-  const totalRequired = numAmount + buyFeeAmount;
+  // The fee is a percentage of the units bought, so it is worked out in units first
+  // and then priced: fee units = units x fee%, total units = units + fee units.
+  const buyFeeUnits = numUnits * (buyFeePercent / 100);
+  const totalUnits = numUnits + buyFeeUnits;
+  const buyFeeAmount = buyFeeUnits * pricePerUnit;
+  const totalRequired = totalUnits * pricePerUnit;
+
+  const handleUnitsChange = (raw: string) => {
+    const cleaned = raw.replace(/[^\d.]/g, "");
+    const [whole, ...decimals] = cleaned.split(".");
+    setUnitsInput(
+      decimals.length > 0 ? `${whole}.${decimals.join("").slice(0, 2)}` : whole,
+    );
+  };
 
   const handleNext = () => {
     if (currentStep < steps.length - 1) setCurrentStep((c) => c + 1);
@@ -101,7 +126,7 @@ export function InvestFlow() {
       {
         memberId,
         tokenId: token._id,
-        payload: { amount: unitsToBuy, currency: token.currency },
+        payload: { amount: numUnits, currency: token.currency },
       },
       {
         onSuccess: (response) => {
@@ -132,35 +157,50 @@ export function InvestFlow() {
           >
             <div className="space-y-2 text-center">
               <h2 className="text-2xl font-bold text-vestra-textDark md:text-3xl">
-                Enter Amount
+                Enter Units
               </h2>
               <p className="text-vestra-textDarkMuted">
-                Min {formatMoneyFull(minInvestment, token.currency)}
-                {Number.isFinite(maxInvestment) &&
-                  ` · Max ${formatMoneyFull(maxInvestment, token.currency)}`}
+                How many units do you want to buy?
               </p>
             </div>
 
             <div className="relative">
               <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-medium text-vestra-textDarkMuted">
-                {token.currency}
+                Units
               </span>
               <input
                 type="text"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
-                placeholder={String(minInvestment)}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-5 pl-24 pr-4 text-2xl font-bold text-vestra-textDark shadow-sm transition-all focus:border-vestra-accent/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-vestra-accent/20 md:py-6 md:pr-6 md:text-3xl"
+                inputMode="decimal"
+                value={unitsInput}
+                onChange={(e) => handleUnitsChange(e.target.value)}
+                placeholder="0"
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-5 pl-28 pr-4 text-2xl font-bold text-vestra-textDark shadow-sm transition-all focus:border-vestra-accent/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-vestra-accent/20 md:py-6 md:pr-6 md:text-3xl"
               />
             </div>
 
             <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">
               <div className="flex flex-col gap-1 text-sm sm:flex-row sm:justify-between">
                 <span className="text-vestra-textDarkMuted">
+                  Price per Unit
+                </span>
+                <span className="font-medium text-vestra-textDark">
+                  {formatMoneyExact(pricePerUnit, token.currency)}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1 text-sm sm:flex-row sm:justify-between">
+                <span className="text-vestra-textDarkMuted">
+                  Price ({formatUnits(numUnits)} units)
+                </span>
+                <span className="font-medium text-vestra-textDark">
+                  {formatMoneyExact(principal, token.currency)}
+                </span>
+              </div>
+              <div className="flex flex-col gap-1 text-sm sm:flex-row sm:justify-between">
+                <span className="text-vestra-textDarkMuted">
                   Expected Yield ({(yieldRate * 100).toFixed(1)}%)
                 </span>
                 <span className="font-medium text-vestra-teal">
-                  + {formatMoneyFull(numAmount * yieldRate, token.currency)}
+                  + {formatMoneyExact(principal * yieldRate, token.currency)}
                 </span>
               </div>
               <div className="flex flex-col gap-1 text-sm sm:flex-row sm:justify-between">
@@ -168,7 +208,10 @@ export function InvestFlow() {
                   Maturity Value
                 </span>
                 <span className="font-medium text-vestra-textDark">
-                  {formatMoneyFull(numAmount * (1 + yieldRate), token.currency)}
+                  {formatMoneyExact(
+                    principal * (1 + yieldRate),
+                    token.currency,
+                  )}
                 </span>
               </div>
               <div className="flex flex-col gap-1 text-sm sm:flex-row sm:justify-between">
@@ -183,16 +226,22 @@ export function InvestFlow() {
                     <span className="text-vestra-textDarkMuted">
                       Buy Fee ({buyFeePercent}%)
                     </span>
-                    <span className="font-medium text-vestra-textDark">
-                      {formatMoneyFull(buyFeeAmount, token.currency)}
+                    <span className="font-medium text-vestra-textDark sm:text-right">
+                      {formatFeeUnits(buyFeeUnits)} units
+                      <span className="block text-xs font-normal text-vestra-textDarkMuted">
+                        {formatMoneyExact(buyFeeAmount, token.currency)}
+                      </span>
                     </span>
                   </div>
                   <div className="flex flex-col gap-1 border-t border-slate-100 pt-4 text-sm sm:flex-row sm:justify-between">
                     <span className="font-medium text-vestra-textDark">
                       Total Required
                     </span>
-                    <span className="font-semibold text-vestra-textDark">
-                      {formatMoneyFull(totalRequired, token.currency)}
+                    <span className="font-semibold text-vestra-textDark sm:text-right">
+                      {formatFeeUnits(totalUnits)} units
+                      <span className="block text-xs font-normal text-vestra-textDarkMuted">
+                        {formatMoneyExact(totalRequired, token.currency)}
+                      </span>
                     </span>
                   </div>
                 </>
@@ -235,20 +284,16 @@ export function InvestFlow() {
 
               <div className="space-y-4">
                 <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
-                  <span className="text-vestra-textDarkMuted">
-                    Principal Amount
-                  </span>
+                  <span className="text-vestra-textDarkMuted">Units</span>
                   <span className="font-medium text-vestra-textDark">
-                    {formatMoneyFull(numAmount, token.currency)}
+                    {formatUnits(numUnits)} @{" "}
+                    {formatMoneyExact(pricePerUnit, token.currency)}/unit
                   </span>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
-                  <span className="text-vestra-textDarkMuted">Units</span>
+                  <span className="text-vestra-textDarkMuted">Price</span>
                   <span className="font-medium text-vestra-textDark">
-                    {unitsToBuy.toLocaleString("en-US", {
-                      maximumFractionDigits: 4,
-                    })}{" "}
-                    @ {formatMoneyFull(pricePerUnit, token.currency)}/unit
+                    {formatMoneyExact(principal, token.currency)}
                   </span>
                 </div>
                 <div className="flex flex-col gap-1 sm:flex-row sm:justify-between">
@@ -280,7 +325,10 @@ export function InvestFlow() {
                   Total at Maturity
                 </span>
                 <span className="text-xl font-bold text-vestra-textDark md:text-2xl">
-                  {formatMoneyFull(numAmount * (1 + yieldRate), token.currency)}
+                  {formatMoneyExact(
+                    principal * (1 + yieldRate),
+                    token.currency,
+                  )}
                 </span>
               </div>
             </div>
@@ -288,25 +336,33 @@ export function InvestFlow() {
             {buyFeePercent > 0 && (
               <div className="space-y-2 rounded-2xl border border-slate-200 bg-white p-5">
                 <div className="flex justify-between text-sm">
-                  <span className="text-vestra-textDarkMuted">Investment</span>
+                  <span className="text-vestra-textDarkMuted">
+                    Price ({formatUnits(numUnits)} units)
+                  </span>
                   <span className="font-medium text-vestra-textDark">
-                    {formatMoneyFull(numAmount, token.currency)}
+                    {formatMoneyExact(principal, token.currency)}
                   </span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span className="text-vestra-textDarkMuted">
                     Buy Fee ({buyFeePercent}%)
                   </span>
-                  <span className="font-medium text-vestra-textDark">
-                    {formatMoneyFull(buyFeeAmount, token.currency)}
+                  <span className="text-right font-medium text-vestra-textDark">
+                    {formatFeeUnits(buyFeeUnits)} units
+                    <span className="block text-xs font-normal text-vestra-textDarkMuted">
+                      {formatMoneyExact(buyFeeAmount, token.currency)}
+                    </span>
                   </span>
                 </div>
                 <div className="flex justify-between border-t border-slate-100 pt-2 text-sm">
                   <span className="font-medium text-vestra-textDark">
                     Required Wallet Balance
                   </span>
-                  <span className="font-semibold text-vestra-textDark">
-                    {formatMoneyFull(totalRequired, token.currency)}
+                  <span className="text-right font-semibold text-vestra-textDark">
+                    {formatFeeUnits(totalUnits)} units
+                    <span className="block text-xs font-normal text-vestra-textDarkMuted">
+                      {formatMoneyExact(totalRequired, token.currency)}
+                    </span>
                   </span>
                 </div>
               </div>
@@ -361,9 +417,9 @@ export function InvestFlow() {
   };
 
   return (
-    <div className="dashboard-shell relative flex min-h-screen flex-col overflow-hidden bg-slate-50 text-vestra-textDark">
-      <header className="relative z-10 p-5 md:p-8">
-        <button
+    <DashboardLayout title="Invest" subtitle={token.name}>
+      <div className="mx-auto w-full max-w-lg pb-16">
+        {/* <button
           onClick={() =>
             currentStep > 0 && currentStep < 2
               ? setCurrentStep((c) => c - 1)
@@ -373,11 +429,9 @@ export function InvestFlow() {
         >
           <ArrowLeft className="h-4 w-4" />
           Back
-        </button>
-      </header>
+        </button> */}
 
-      <main className="relative z-10 flex flex-1 items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-lg">
+        <div className="mt-8">
           <div className="mb-12 flex justify-center gap-3">
             {steps.map((step, i) => (
               <div key={step} className="flex items-center gap-3">
@@ -405,7 +459,7 @@ export function InvestFlow() {
             <AnimatePresence mode="wait">{renderStepContent()}</AnimatePresence>
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

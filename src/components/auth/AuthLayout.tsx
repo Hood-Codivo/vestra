@@ -22,8 +22,7 @@ export function AuthLayout({ heading, subtitle, children }: AuthLayoutProps) {
 
         <div className="relative z-10 flex items-center justify-between">
           <Link aria-label="Vestra home" to="/">
-            <img src={Logo} className="h-3 w-auto" alt="Vestra Logo" />
-            Vestra
+            <img src={Logo} className="h-7 w-auto" alt="Vestra Logo" />
           </Link>
           <Link
             className="flex items-center gap-1.5 text-sm text-white/60 transition-colors duration-200 hover:text-white"

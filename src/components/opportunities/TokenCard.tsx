@@ -142,7 +142,7 @@ export function TokenCard({
         <div className="mt-5 flex gap-3">
           <button
             type="button"
-            onClick={onViewDetails}
+            onClick={onInvest}
             className="flex-1 rounded-lg bg-vestra-sidebar py-2.5 text-center text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep"
           >
             Invest Now
