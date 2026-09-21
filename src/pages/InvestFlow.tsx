@@ -23,6 +23,8 @@ import { ApiError } from "../lib/http";
 
 const steps = ["Units", "Review", "Submitted"];
 
+const MINIMUM_UNITS = 10;
+
 function formatUnits(value: number) {
   return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
@@ -89,9 +91,9 @@ export function InvestFlow() {
   const pricePerUnit = token.price?.buy || 1;
   const yieldRate = tokenYield(token) / 100;
   const numUnits = Number(unitsInput || "0");
-  // No minimum or maximum is enforced here: any positive unit count is sent as
-  // entered and the backend responds if it is outside the allowed range.
-  const isAmountValid = numUnits > 0;
+  // The only limit enforced here is the fixed minimum of units; anything above
+  // it is sent as entered and the backend responds if it is outside its range.
+  const isAmountValid = numUnits >= MINIMUM_UNITS;
   const principal = numUnits * pricePerUnit;
   const buyFeePercent = token.buy_fee ?? 0;
   // The fee is a percentage of the units bought, so it is worked out in units first
@@ -176,6 +178,15 @@ export function InvestFlow() {
                 placeholder="0"
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-5 pl-28 pr-4 text-2xl font-bold text-vestra-textDark shadow-sm transition-all focus:border-vestra-accent/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-vestra-accent/20 md:py-6 md:pr-6 md:text-3xl"
               />
+              <p
+                className={`mt-2 text-sm ${
+                  numUnits > 0 && numUnits < MINIMUM_UNITS
+                    ? "text-red-500"
+                    : "text-vestra-textDarkMuted"
+                }`}
+              >
+                Minimum {MINIMUM_UNITS} units
+              </p>
             </div>
 
             <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6">

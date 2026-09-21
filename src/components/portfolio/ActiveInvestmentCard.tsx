@@ -103,7 +103,9 @@ export function ActiveInvestmentCard({
         <button
           type="button"
           onClick={onSell}
-          className="rounded-lg bg-vestra-sidebar py-2.5 text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep"
+          disabled
+          title="Selling is currently unavailable."
+          className="rounded-lg bg-vestra-sidebar py-2.5 text-sm font-medium text-white transition-colors hover:bg-vestra-sidebarDeep disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-vestra-sidebar"
         >
           Sell
         </button>

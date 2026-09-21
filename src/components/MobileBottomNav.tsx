@@ -27,11 +27,18 @@ function MobileNavLink({ icon: Icon, label, path }: NavItemDef) {
       {({ isActive }) => (
         <>
           <span
-            className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors duration-300 ${
+            className={`flex h-10 w-10 items-center justify-center rounded-xl transition-colors duration-300 ${
               isActive ? 'bg-vestra-accent/15 text-vestra-accent' : 'text-vestra-cream/50'
             }`}
           >
-            <Icon className="h-5 w-5" strokeWidth={isActive ? 2.25 : 2} />
+            <Icon className="h-6 w-6" strokeWidth={isActive ? 2.25 : 2} />
+          </span>
+          <span
+            className={`text-[11px] font-medium leading-none transition-colors duration-300 ${
+              isActive ? 'text-vestra-accent' : 'text-vestra-cream/50'
+            }`}
+          >
+            {label}
           </span>
           {isActive && (
             <motion.span
