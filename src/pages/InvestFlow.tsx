@@ -176,7 +176,7 @@ export function InvestFlow() {
                 value={unitsInput}
                 onChange={(e) => handleUnitsChange(e.target.value)}
                 placeholder="0"
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-5 pl-28 pr-4 text-2xl font-bold text-vestra-textDark shadow-sm transition-all focus:border-vestra-accent/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-vestra-accent/20 md:py-6 md:pr-6 md:text-3xl"
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-5 px-28 text-center text-2xl font-bold text-vestra-textDark shadow-sm transition-all focus:border-vestra-accent/60 focus:bg-white focus:outline-none focus:ring-2 focus:ring-vestra-accent/20 md:py-6 md:px-28 md:text-3xl"
               />
               <p
                 className={`mt-2 text-sm ${

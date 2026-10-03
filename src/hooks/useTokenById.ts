@@ -1,20 +1,23 @@
-import { useTokens } from "./useTokens";
+import { useQuery } from "@tanstack/react-query";
+import { getTokenById } from "../lib/api/tokens";
+import { ApiError } from "../lib/http";
 
-// There is no single-token endpoint on the backend (confirmed: /getequity/tokens/{id}
-// 404s, and ?id=/?tokenId= query params are silently ignored). So a token's detail is
-// looked up from the same paginated list query used by the Investment Opportunities
-// page, which also means only tokens present in that fetch can be found here.
 export function useTokenById(id: string | undefined) {
-  const { data, isLoading, isError, error, refetch } = useTokens(1);
-  const tokens = data?.data.data.tokens ?? [];
-  const token = id ? (tokens.find((t) => t._id === id) ?? null) : null;
+  const query = useQuery({
+    queryKey: ["getequity-token", id],
+    queryFn: () => getTokenById(id as string),
+    enabled: Boolean(id),
+    staleTime: 60_000,
+    retry: (failureCount, error) =>
+      !(error instanceof ApiError && error.status === 404) && failureCount < 2,
+  });
 
   return {
-    token,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    notFound: !isLoading && !isError && !token,
+    token: query.data?.data.data ?? null,
+    isLoading: query.isLoading,
+    isError: query.isError && !(query.error instanceof ApiError && query.error.status === 404),
+    error: query.error,
+    refetch: query.refetch,
+    notFound: query.error instanceof ApiError && query.error.status === 404,
   };
 }

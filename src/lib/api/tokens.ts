@@ -89,6 +89,20 @@ export function getTokens(page = 1) {
   return apiGet<GetEquityTokensResponse>(`/getequity/tokens?page=${page}`);
 }
 
+export interface GetEquityTokenResponse {
+  success: boolean;
+  message: string;
+  data: {
+    status: string;
+    message: string;
+    data: GetEquityToken;
+  };
+}
+
+export function getTokenById(tokenId: string) {
+  return apiGet<GetEquityTokenResponse>(`/getequity/token/${tokenId}`);
+}
+
 export function getRaisingTokens() {
   return apiGet<GetEquityTokensResponse>(`/getequity/tokens/raising`);
 }

@@ -12,8 +12,8 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ heading, subtitle, children }: AuthLayoutProps) {
   return (
-    <div className="grid min-h-screen lg:h-screen lg:grid-cols-2 lg:overflow-hidden">
-      <div className="relative flex min-h-screen flex-col justify-between overflow-hidden bg-landing-bg px-6 py-8 text-white sm:px-10 sm:py-10 lg:min-h-0 xl:px-16 xl:py-12">
+    <div className="grid min-h-screen md:grid-cols-2 lg:h-screen lg:overflow-hidden">
+      <div className="relative hidden min-h-screen flex-col justify-between overflow-hidden bg-landing-bg px-6 py-8 text-white sm:px-10 sm:py-10 md:flex lg:min-h-0 xl:px-16 xl:py-12">
         <img
           alt=""
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
@@ -49,7 +49,10 @@ export function AuthLayout({ heading, subtitle, children }: AuthLayoutProps) {
       </div>
 
       <div className="flex flex-col justify-between bg-landing-cream px-6 py-10 lg:overflow-y-auto">
-        <div className="flex flex-1 items-center justify-center py-10">
+        <div className="flex flex-1 flex-col items-center justify-center py-10">
+          <Link aria-label="Vestra home" className="mb-10 md:hidden" to="/">
+            <img src={Logo} className="h-7 w-auto brightness-0" alt="Vestra Logo" />
+          </Link>
           {children}
         </div>
 
