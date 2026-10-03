@@ -1,4 +1,5 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2, LogOut } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { DashboardLayout } from '../components/DashboardLayout'
 import { KycStatusCard } from '../components/profile/KycStatusCard'
 import { PersonalInfoCard } from '../components/profile/PersonalInfoCard'
@@ -7,7 +8,13 @@ import { WalletCard } from '../components/profile/WalletCard'
 import { useAuth } from '../context/AuthContext'
 
 export function Profile() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/login')
+  }
 
   return (
     <DashboardLayout title="Profile" subtitle="Your account and investor details">
@@ -21,6 +28,14 @@ export function Profile() {
           <WalletCard memberId={user.getEquityMemberId} />
           <KycStatusCard />
           <PersonalInfoCard user={user} />
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-red-600 py-4 text-base font-semibold text-white transition-colors hover:bg-red-700"
+          >
+            <LogOut className="h-4 w-4" />
+            Log out
+          </button>
         </div>
       )}
     </DashboardLayout>
