@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Bell, Search } from "lucide-react";
+import { Bell, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
@@ -20,8 +20,13 @@ export function DashboardTopbar({
   subtitle,
   actions,
 }: DashboardTopbarProps) {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
   return (
     <div className="flex flex-row items-start justify-between gap-3 sm:items-end">
       <div className="min-w-0">
@@ -50,6 +55,16 @@ export function DashboardTopbar({
             </button>
           </>
         )}
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          aria-label="Log out"
+          title="Log out"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#0F2D2608] bg-[#0F2D2608] text-vestra-textDark transition-colors hover:bg-slate-50 md:hidden"
+        >
+          <LogOut className="h-4 w-4" />
+        </button>
 
         <button
           type="button"

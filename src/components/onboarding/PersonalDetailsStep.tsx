@@ -45,7 +45,7 @@ export function PersonalDetailsStep({
       <div className="mt-7 space-y-4">
         <input
           className="w-full rounded-xl border border-black/10 px-4 py-3.5 text-landing-ink placeholder:text-black/40 focus:border-landing-gold focus:outline-none focus:ring-2 focus:ring-landing-gold/20"
-          onChange={(e) => updateData({ fname: e.target.value })}
+          onChange={(e) => updateData({ fname: e.target.value.replace(/[^\p{L}\s'-]/gu, "") })}
           placeholder="Enter your first name"
           type="text"
           value={data.fname}
@@ -53,7 +53,7 @@ export function PersonalDetailsStep({
 
         <input
           className="w-full rounded-xl border border-black/10 px-4 py-3.5 text-landing-ink placeholder:text-black/40 focus:border-landing-gold focus:outline-none focus:ring-2 focus:ring-landing-gold/20"
-          onChange={(e) => updateData({ lname: e.target.value })}
+          onChange={(e) => updateData({ lname: e.target.value.replace(/[^\p{L}\s'-]/gu, "") })}
           placeholder="Enter your last name"
           type="text"
           value={data.lname}
