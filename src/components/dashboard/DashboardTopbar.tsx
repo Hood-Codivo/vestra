@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 import { Bell, LogOut } from "lucide-react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { LogoutConfirmModal } from "../LogoutConfirmModal";
 
 interface DashboardTopbarProps {
   title?: ReactNode;
@@ -22,6 +24,7 @@ export function DashboardTopbar({
 }: DashboardTopbarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -43,7 +46,7 @@ export function DashboardTopbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        {actions ?? (
+        {/* {actions ?? (
           <>
             <button
               type="button"
@@ -54,11 +57,11 @@ export function DashboardTopbar({
               <span className="absolute right-2.5 top-2.5 h-1.5 w-1.5 rounded-full bg-vestra-accent" />
             </button>
           </>
-        )}
+        )} */}
 
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={() => setIsLogoutOpen(true)}
           aria-label="Log out"
           title="Log out"
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#0F2D2608] bg-[#0F2D2608] text-vestra-textDark transition-colors hover:bg-slate-50 md:hidden"
@@ -75,6 +78,12 @@ export function DashboardTopbar({
           {getInitials(user?.firstName, user?.lastName)}
         </button>
       </div>
+
+      <LogoutConfirmModal
+        isOpen={isLogoutOpen}
+        onConfirm={handleLogout}
+        onCancel={() => setIsLogoutOpen(false)}
+      />
     </div>
   );
 }

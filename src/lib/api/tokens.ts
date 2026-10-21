@@ -56,7 +56,7 @@ export interface GetEquityToken {
   co_sponsors?: string[];
   creator?: TokenCreator;
   percentage: number;
-  maturity: string;
+  maturity: string | null;
   offering_status: string;
   closed: boolean;
   cancelled: boolean;

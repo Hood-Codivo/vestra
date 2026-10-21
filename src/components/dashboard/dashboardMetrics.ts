@@ -64,14 +64,15 @@ export function upcomingMaturities(orders: GetEquityOrder[]): UpcomingMaturity[]
   return orders
     .filter((o) => o.type === 'Buy' && o.token?.maturity)
     .map((o) => {
-      const maturityTime = new Date(o.token.maturity).getTime()
+      const maturity = o.token.maturity as string // guaranteed by the filter above
+      const maturityTime = new Date(maturity).getTime()
       const daysLeft = Math.ceil((maturityTime - now) / (1000 * 60 * 60 * 24))
       const yieldRate = tokenYield(o.token) / 100
       return {
         id: o._id,
         title: o.token.name,
         daysLeft,
-        maturesOn: o.token.maturity,
+        maturesOn: maturity,
         payout: orderValue(o) * (1 + yieldRate),
         tokenId: o.token._id,
         currency: o.currency,

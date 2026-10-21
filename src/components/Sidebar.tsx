@@ -1,5 +1,6 @@
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
+import { useState } from "react";
 import Logo from "../assets/white transparent horizontal 1.png";
 import {
   LayoutGrid,
@@ -10,8 +11,8 @@ import {
   LogOut,
   ChevronRight,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { useAuth } from "../context/AuthContext";
+import { LogoutConfirmModal } from "./LogoutConfirmModal";
 
 interface NavItemDef {
   icon: LucideIcon;
@@ -36,21 +37,13 @@ function SidebarNavLink({ icon: Icon, label, path }: NavItemDef) {
       title={label}
       aria-label={label}
       className={({ isActive }) =>
-        `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 relative ${isActive ? "bg-white/10 text-white" : "text-vestra-cream/60 hover:bg-white/5 hover:text-white"}`
+        `flex items-center gap-3 border-l-2 px-4 py-3 rounded-xl transition-all duration-300 ${isActive ? "border-vestra-accent bg-white/10 text-white" : "border-transparent text-vestra-cream/60 hover:bg-white/5 hover:text-white"}`
       }
     >
       {({ isActive }) => (
         <>
-          <Icon className="w-5 h-5 shrink-0" />
+          <Icon className={`w-5 h-5 shrink-0 ${isActive ? "text-vestra-accent" : ""}`} />
           <span className="text-sm font-medium truncate">{label}</span>
-          {isActive && (
-            <motion.div
-              layoutId="active-nav"
-              className="absolute left-0 w-1 h-8 bg-vestra-accent rounded-r-full"
-              initial={false}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            />
-          )}
         </>
       )}
     </NavLink>
@@ -66,6 +59,7 @@ function getInitials(firstName?: string, lastName?: string) {
 export function Sidebar() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const [isLogoutOpen, setIsLogoutOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -121,7 +115,7 @@ export function Sidebar() {
         </button>
 
         <button
-          onClick={handleLogout}
+          onClick={() => setIsLogoutOpen(true)}
           title="Log out"
           aria-label="Log out"
           className="flex items-center gap-3 px-4 py-3 w-full rounded-xl text-vestra-cream/60 hover:bg-white/5 hover:text-white transition-all duration-300"
@@ -130,6 +124,12 @@ export function Sidebar() {
           <span className="font-medium">Log out</span>
         </button>
       </div>
+
+      <LogoutConfirmModal
+        isOpen={isLogoutOpen}
+        onConfirm={handleLogout}
+        onCancel={() => setIsLogoutOpen(false)}
+      />
     </div>
   );
 }

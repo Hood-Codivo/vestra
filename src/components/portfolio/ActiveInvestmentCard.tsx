@@ -52,15 +52,17 @@ export function ActiveInvestmentCard({
       <h3 className="mt-3 text-lg font-semibold text-vestra-textDark">
         {token.name}
       </h3>
-      <p className="mt-1 text-sm text-vestra-textDarkMuted">
-        Matures{" "}
-        {new Date(token.maturity).toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        })}
-        {daysLeft > 0 && ` · ${daysLeft}d left`}
-      </p>
+      {token.maturity && (
+        <p className="mt-1 text-sm text-vestra-textDarkMuted">
+          Matures{" "}
+          {new Date(token.maturity).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })}
+          {daysLeft > 0 && ` · ${daysLeft}d left`}
+        </p>
+      )}
 
       <div className="mt-4 flex items-baseline gap-2">
         <p className="font-newsreader text-2xl text-vestra-textDark">

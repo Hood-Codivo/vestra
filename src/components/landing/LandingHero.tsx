@@ -2,7 +2,9 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { LandingTicker } from "./LandingTicker";
-import heroImage from "../../assets/image/hero.png";
+
+const heroImage =
+  "https://res.cloudinary.com/detr9iyys/image/upload/v1792585072/hero_1_c5hzua.png";
 
 export function LandingHero() {
   const { isAuthenticated } = useAuth();

@@ -18,8 +18,11 @@ export function daysUntilMaturity(token: GetEquityMemberTokenBalance): number {
   return Math.ceil((new Date(token.maturity).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
 }
 
+// A token with no maturity date (e.g. a stock/equity) has no maturity concept
+// to apply - it must never be read as "already matured" just because
+// daysUntilMaturity falls back to 0 for it.
 export function isMaturedHolding(token: GetEquityMemberTokenBalance): boolean {
-  return daysUntilMaturity(token) <= 0;
+  return Boolean(token.maturity) && daysUntilMaturity(token) <= 0;
 }
 
 export function maturityProgress(token: GetEquityMemberTokenBalance, purchaseDate: string | undefined): number {

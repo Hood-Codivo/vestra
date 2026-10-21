@@ -73,7 +73,11 @@ export function Assets() {
       if (sort === "yield") return tokenYield(b) - tokenYield(a);
       if (sort === "minimum")
         return (a.min_trade?.buy ?? 0) - (b.min_trade?.buy ?? 0);
-      return new Date(a.maturity).getTime() - new Date(b.maturity).getTime();
+      // Tokens with no maturity (e.g. stocks) sort last, not as if they
+      // matured at the Unix epoch.
+      const aTime = a.maturity ? new Date(a.maturity).getTime() : Infinity;
+      const bTime = b.maturity ? new Date(b.maturity).getTime() : Infinity;
+      return aTime - bTime;
     });
   }, [tokens, search, activeCategory, sort]);
 

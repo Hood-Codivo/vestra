@@ -46,7 +46,8 @@ export function formatTenor(days: number) {
   return `${days} days`;
 }
 
-export function formatDate(iso: string) {
+export function formatDate(iso: string | null | undefined) {
+  if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleDateString("en-US", {
@@ -112,7 +113,8 @@ export function currencyName(code: string) {
   }
 }
 
-export function formatDayMonthYear(iso: string) {
+export function formatDayMonthYear(iso: string | null | undefined) {
+  if (!iso) return "—";
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
   const month = date.toLocaleDateString("en-US", { month: "short" });
