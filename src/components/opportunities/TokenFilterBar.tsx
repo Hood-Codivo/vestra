@@ -1,34 +1,21 @@
-import { Landmark, Search } from 'lucide-react'
+import { Landmark, Search } from "lucide-react";
 
-export type TokenSortOption = 'yield' | 'maturity' | 'minimum'
+export type TokenSortOption = "yield" | "maturity" | "minimum";
 
 const sortLabels: Record<TokenSortOption, string> = {
-  yield: 'Highest Yield',
-  maturity: 'Nearest Maturity',
-  minimum: 'Lowest Minimum',
-}
+  yield: "Highest Yield",
+  maturity: "Nearest Maturity",
+  minimum: "Lowest Minimum",
+};
 
 interface TokenFilterBarProps {
-  search: string
-  onSearchChange: (value: string) => void
-  categories: string[]
-  activeCategory: string
-  onCategoryChange: (value: string) => void
-  sort: TokenSortOption
-  onSortChange: (value: TokenSortOption) => void
-}
-
-function GovtBackedChip({ small }: { small?: boolean }) {
-  return (
-    <div
-      className={`flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 bg-white font-medium text-vestra-textDark ${
-        small ? 'px-2.5 py-1.5 text-xs' : 'px-2.5 py-1 text-xs'
-      }`}
-    >
-      <Landmark className="h-3 w-3" />
-      Gov&apos;t Backed Only
-    </div>
-  )
+  search: string;
+  onSearchChange: (value: string) => void;
+  categories: string[];
+  activeCategory: string;
+  onCategoryChange: (value: string) => void;
+  sort: TokenSortOption;
+  onSortChange: (value: TokenSortOption) => void;
 }
 
 export function TokenFilterBar({
@@ -57,7 +44,6 @@ export function TokenFilterBar({
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
-          <GovtBackedChip small />
           {categories.map((category) => (
             <button
               key={category}
@@ -65,8 +51,8 @@ export function TokenFilterBar({
               onClick={() => onCategoryChange(category)}
               className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
                 activeCategory === category
-                  ? 'bg-vestra-sidebar text-white'
-                  : 'border border-slate-200 bg-white text-vestra-textDark hover:bg-slate-50'
+                  ? "bg-vestra-sidebar text-white"
+                  : "border border-slate-200 bg-white text-vestra-textDark hover:bg-slate-50"
               }`}
             >
               {category}
@@ -93,8 +79,6 @@ export function TokenFilterBar({
       {/* Desktop: single row (lg and up, where everything fits comfortably) */}
       <div className="hidden lg:flex lg:items-center lg:justify-between lg:gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <GovtBackedChip />
-
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-vestra-textDarkMuted" />
             <input
@@ -113,8 +97,8 @@ export function TokenFilterBar({
               onClick={() => onCategoryChange(category)}
               className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
                 activeCategory === category
-                  ? 'bg-vestra-sidebar text-white'
-                  : 'border border-slate-200 bg-white text-vestra-textDark hover:bg-slate-50'
+                  ? "bg-vestra-sidebar text-white"
+                  : "border border-slate-200 bg-white text-vestra-textDark hover:bg-slate-50"
               }`}
             >
               {category}
@@ -138,5 +122,5 @@ export function TokenFilterBar({
         </label>
       </div>
     </>
-  )
+  );
 }
