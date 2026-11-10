@@ -4,7 +4,7 @@ import { getRaisingTokens } from "../lib/api/tokens";
 export function useRaisingTokens() {
   return useQuery({
     queryKey: ["getequity-tokens", "raising"],
-    queryFn: getRaisingTokens,
+    queryFn: () => getRaisingTokens(),
     staleTime: 60_000,
   });
 }

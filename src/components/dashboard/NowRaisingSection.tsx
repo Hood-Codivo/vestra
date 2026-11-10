@@ -85,8 +85,8 @@ export function NowRaisingSection() {
             Live
           </span>
         </div>
-        <Link to="/assets" className="text-sm font-medium text-vestra-accent hover:text-vestra-accentHover">
-          View all opportunities →
+        <Link to="/assets?view=raising" className="text-sm font-medium text-vestra-accent hover:text-vestra-accentHover">
+          View all raising →
         </Link>
       </div>
 

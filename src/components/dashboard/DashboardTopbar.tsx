@@ -9,6 +9,7 @@ interface DashboardTopbarProps {
   title?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  search?: ReactNode;
 }
 
 function getInitials(firstName?: string, lastName?: string) {
@@ -21,6 +22,7 @@ export function DashboardTopbar({
   title,
   subtitle,
   actions,
+  search,
 }: DashboardTopbarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -31,7 +33,7 @@ export function DashboardTopbar({
     navigate("/login");
   };
   return (
-    <div className="flex flex-row items-start justify-between gap-3 sm:items-end">
+    <div className="flex flex-row flex-wrap items-start justify-between gap-3 sm:items-end">
       <div className="min-w-0">
         {title && (
           <h1 className="font-newsreader text-lg leading-tight text-vestra-textDark sm:text-2xl sm:leading-normal md:text-3xl">
@@ -44,6 +46,12 @@ export function DashboardTopbar({
           </p>
         )}
       </div>
+
+      {search && (
+        <div className="order-3 w-full lg:order-none lg:ml-auto lg:w-64 lg:shrink-0">
+          {search}
+        </div>
+      )}
 
       <div className="flex shrink-0 items-center gap-3">
         {/* {actions ?? (

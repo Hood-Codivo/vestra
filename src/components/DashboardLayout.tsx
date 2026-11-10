@@ -9,6 +9,7 @@ interface DashboardLayoutProps {
   title?: ReactNode
   subtitle?: ReactNode
   topbarActions?: ReactNode
+  topbarSearch?: ReactNode
   banner?: ReactNode
 }
 
@@ -17,6 +18,7 @@ export function DashboardLayout({
   title,
   subtitle,
   topbarActions,
+  topbarSearch,
   banner,
 }: DashboardLayoutProps) {
   return (
@@ -39,7 +41,7 @@ export function DashboardLayout({
           }}
           className="px-4 py-6 pb-24 sm:px-6 md:p-10 max-w-7xl mx-auto relative z-10 space-y-8"
         >
-          <DashboardTopbar title={title} subtitle={subtitle} actions={topbarActions} />
+          <DashboardTopbar title={title} subtitle={subtitle} actions={topbarActions} search={topbarSearch} />
           {children}
         </motion.div>
       </main>

@@ -89,6 +89,33 @@ export function getTokens(page = 1) {
   return apiGet<GetEquityTokensResponse>(`/getequity/tokens?page=${page}`);
 }
 
+export interface TokenSearchParams {
+  name?: string;
+  symbol?: string;
+  page?: number;
+  limit?: number;
+  exited?: boolean;
+  completed_raise?: boolean;
+  privateToken?: boolean;
+  investmentType?: string;
+}
+
+// Searches by name/symbol across the whole catalog, unlike getTokens() which
+// only returns one page at a time - the only way to find a token that isn't
+// on the currently loaded page.
+export function searchTokens(params: TokenSearchParams) {
+  const query = new URLSearchParams();
+  if (params.name) query.set("name", params.name);
+  if (params.symbol) query.set("symbol", params.symbol);
+  if (params.page) query.set("page", String(params.page));
+  if (params.limit) query.set("limit", String(params.limit));
+  if (params.exited !== undefined) query.set("exited", String(params.exited));
+  if (params.completed_raise !== undefined) query.set("completed_raise", String(params.completed_raise));
+  if (params.privateToken !== undefined) query.set("privateToken", String(params.privateToken));
+  if (params.investmentType) query.set("investmentType", params.investmentType);
+  return apiGet<GetEquityTokensResponse>(`/getequity/token/search?${query.toString()}`);
+}
+
 export interface GetEquityTokenResponse {
   success: boolean;
   message: string;
@@ -103,8 +130,8 @@ export function getTokenById(tokenId: string) {
   return apiGet<GetEquityTokenResponse>(`/getequity/token/${tokenId}`);
 }
 
-export function getRaisingTokens() {
-  return apiGet<GetEquityTokensResponse>(`/getequity/tokens/raising`);
+export function getRaisingTokens(page = 1) {
+  return apiGet<GetEquityTokensResponse>(`/getequity/tokens/raising?page=${page}`);
 }
 
 // A member's real token balance - the authoritative source for what they
